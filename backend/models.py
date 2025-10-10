@@ -1,21 +1,10 @@
-from datetime import datetime
+from sqlalchemy import Column, String, Boolean
+from .database import Base
 
-from pydantic import BaseModel
+class RoomDB(Base):
+    __tablename__ = "rooms"
 
-
-class User(BaseModel):
-    id: str
-    name: str
-
-
-class TodoItem(BaseModel):
-    id: int
-    title: str
-    description: str
-    deadline: datetime
-
-
-class TodoItemForCreate(BaseModel):
-    title: str
-    description: str
-    deadline: datetime
+    code = Column(String, primary_key=True, index=True)
+    title = Column(String)
+    is_open = Column(Boolean, default=True)
+    owner_id = Column(String)
