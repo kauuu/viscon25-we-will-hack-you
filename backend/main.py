@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
-import models
-import schemas
+from . import models, schemas
 from .database import SessionLocal, engine
 import random, string
 
