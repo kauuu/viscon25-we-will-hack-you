@@ -1,0 +1,38 @@
+.app {
+  display: flex;
+  flex-direction: row; /* Side-by-side layout */
+  min-height: 100vh;
+  width: 100%;
+  padding: 2rem;
+  gap: 2rem; /* Space between the two panels */
+}
+
+.left-panel,
+.right-panel {
+  /* This is the key for a flexible two-column layout */
+  flex-basis: 50%; /* Each column starts at 50% of the container's width */
+  flex-grow: 1;   /* Allow columns to grow if there's extra space */
+  flex-shrink: 1; /* Allow columns to shrink if there isn't enough space */
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Center content vertically within the column */
+  align-items: center;     /* Center content horizontally within the column */
+}
+
+.app h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem); /* Responsive font size */
+  color: #ffffff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* Responsive: On screens narrower than 1024px, stack the columns */
+@media (max-width: 1024px) {
+  .app {
+    flex-direction: column;
+    padding: 1rem;
+    gap: 1rem;
+  }
+}
