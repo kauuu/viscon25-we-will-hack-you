@@ -13,3 +13,5 @@ RUN npm run build
 FROM nginx:alpine AS runner
 
 COPY --from=builder /app/dist /usr/share/nginx/html
+
+CMD ["npm", "start"]
