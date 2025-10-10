@@ -37,5 +37,5 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
-      - 8080:8080
+      - "8088:8080" # ⬅️ FIX: Changed host port from 8888 to 8088
     restart: unless-stopped
