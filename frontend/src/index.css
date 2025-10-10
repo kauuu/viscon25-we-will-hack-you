@@ -1,23 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* ... (your color variables remain the same) ... */
+  --font-main: 'Poppins', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --bg-dark: #0d0f18;
+  --bg-light: #1a1c2c;
+  --panel-bg: rgba(26, 28, 44, 0.75);
+  --border-color: rgba(67, 72, 115, 0.8);
+  --text-primary: #e0e7ff;
+  --text-secondary: #a1a9d3;
+  --glow-primary: #00ddff;
+  --glow-secondary: #f000ff;
+  --glow-accent: #ffc400;
+  --glow-success: #76ff03;
+  --glow-danger: #ff3344;
 }
 
 * {
   box-sizing: border-box;
 }
-
-/* --- The Fix is Here --- */
 
 html, body, #root {
   margin: 0;
@@ -26,10 +27,14 @@ html, body, #root {
   height: 100%;
 }
 
-/* We removed the old body styling that was causing the centering issue. */
-/* Old body styles that were removed:
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-*/
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-dark);
+  background-image: radial-gradient(ellipse at bottom, var(--bg-light) 0%, var(--bg-dark) 70%);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* --- CRUCIAL CHANGE --- */
+  /* This prevents the entire page from ever scrolling */
+  overflow: hidden;
+}

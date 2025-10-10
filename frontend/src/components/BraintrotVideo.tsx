@@ -3,7 +3,7 @@ import "./BraintrotVideo.css";
 
 const BraintrotVideo = () => {
   // You can replace this with any "braintrot" YouTube video ID
-  const videoId = "SIeeDcnu9Ck";
+  const videoId = "bh5V1S0MR_w";
 
   const opts = {
     height: "100%",

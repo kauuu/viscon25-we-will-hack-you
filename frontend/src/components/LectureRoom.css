@@ -1,0 +1,53 @@
+/* src/components/LectureRoom.css */
+
+.lecture-room-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  width: 100%;
+  gap: 2rem;
+  position: relative;
+}
+
+.left-panel, .right-panel { display: grid; overflow: hidden; }
+.left-panel { grid-template-rows: auto 1fr; gap: 2rem; justify-items: center; }
+.right-panel { grid-template-rows: 1fr 1.5fr; gap: 2rem; }
+.video-wrapper { min-height: 0; display: flex; align-items: center; justify-content: center; }
+.games-wrapper { min-height: 0; overflow: hidden; }
+
+/* --- FIX: Consolidated H1 styling into this component's CSS --- */
+.left-panel h1 {
+  align-self: end;
+  font-size: clamp(2rem, 5vw, 2rem);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow: 0 0 5px #fff, 0 0 10px var(--glow-primary), 0 0 20px var(--glow-primary);
+}
+
+.leave-room-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  --btn-glow-color: var(--glow-danger);
+  font-family: var(--font-main);
+  background: transparent;
+  color: var(--btn-glow-color);
+  border: 2px solid var(--btn-glow-color);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  box-shadow: 0 0 5px var(--btn-glow-color), inset 0 0 5px var(--btn-glow-color);
+  text-shadow: 0 0 2px var(--btn-glow-color);
+}
+.leave-room-button:hover { background-color: var(--btn-glow-color); color: var(--bg-dark); text-shadow: none; box-shadow: 0 0 20px var(--btn-glow-color); transform: translateY(-2px); }
+
+@media (max-width: 1024px) {
+  .lecture-room-container { display: grid; height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto; padding-top: 60px; }
+  .leave-room-button { top: 10px; right: 10px; }
+}

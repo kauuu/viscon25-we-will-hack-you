@@ -63,83 +63,41 @@ type BingoCell = {
 };
 
 // --- COMPONENT ---
+
 const BingoBoard = () => {
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [isBingo, setIsBingo] = useState(false);
-
-  // Function to generate a new, randomized board
-  const generateBoard = () => {
-    // Shuffle phrases and take the first 24
-    const shuffled = [...bingoPhrases].sort(() => 0.5 - Math.random());
-    const selectedPhrases = shuffled.slice(0, 24);
-
-    const newCells: BingoCell[] = selectedPhrases.map((text) => ({
-      text,
-      selected: false,
-    }));
-
-    // Insert the "FREE" space in the middle
-    newCells.splice(12, 0, { text: "FREE", selected: true });
-
-    setCells(newCells);
-    setIsBingo(false); // Reset bingo state
-  };
-
-  // Generate the board on initial component mount
-  useEffect(() => {
-    generateBoard();
-  }, []);
-
-  // Function to check for a BINGO
-  useEffect(() => {
-    if (cells.length === 0) return;
-
-    const checkForBingo = () => {
-      for (const combination of winningCombinations) {
-        const isWin = combination.every((index) => cells[index].selected);
-        if (isWin) {
-          setIsBingo(true);
-          return; // Exit early once a win is found
-        }
-      }
-    };
-
-    checkForBingo();
-  }, [cells]);
-
-  // Handle clicking a cell
-  const handleCellClick = (index: number) => {
-    // Don't allow clicks if BINGO or on the free space
-    if (isBingo || index === 12) return;
-
-    const newCells = [...cells];
-    newCells[index].selected = !newCells[index].selected;
-    setCells(newCells);
-  };
+  const generateBoard = () => { const shuffled = [...bingoPhrases].sort(() => 0.5 - Math.random()); const selectedPhrases = shuffled.slice(0, 24); const newCells: BingoCell[] = selectedPhrases.map((text) => ({ text, selected: false, })); newCells.splice(12, 0, { text: "FREE", selected: true }); setCells(newCells); setIsBingo(false); };
+  useEffect(() => { generateBoard(); }, []);
+  useEffect(() => { if (cells.length === 0) return; const checkForBingo = () => { for (const combination of winningCombinations) { const isWin = combination.every((index) => cells[index].selected); if (isWin) { setIsBingo(true); return; } } }; checkForBingo(); }, [cells]);
+  const handleCellClick = (index: number) => { if (isBingo || index === 12) return; const newCells = [...cells]; newCells[index].selected = !newCells[index].selected; setCells(newCells); };
 
   return (
     <div className="bingo-container">
-      <div className="bingo-board">
-        {cells.map((cell, index) => (
-          <div
-            key={index}
-            className={`bingo-cell ${cell.selected ? "selected" : ""} ${
-              index === 12 ? "free-space" : ""
-            }`}
-            onClick={() => handleCellClick(index)}
-          >
-            <span>{cell.text}</span>
-          </div>
-        ))}
+      <div className="board-wrapper"> {/* Add wrapper for consistency */}
+        <div className="bingo-board">
+          {cells.map((cell, index) => (
+            <div
+              key={index}
+              className={`bingo-cell ${cell.selected ? "selected" : ""} ${
+                index === 12 ? "free-space" : ""
+              }`}
+              onClick={() => handleCellClick(index)}
+            >
+              <span>{cell.text}</span>
+            </div>
+          ))}
 
-        {isBingo && (
-          <div className="bingo-overlay">
-            <div className="bingo-text">BINGO!</div>
-          </div>
-        )}
+          {isBingo && (
+            <div className="bingo-overlay">
+              <div className="bingo-text">BINGO!</div>
+            </div>
+          )}
+        </div>
       </div>
 
-      <button className="reset-button" onClick={generateBoard}>
+      {/* --- THE FIX IS HERE --- */}
+      <button className="game-button" onClick={generateBoard}>
         New Game
       </button>
     </div>

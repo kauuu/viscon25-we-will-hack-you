@@ -1,0 +1,88 @@
+/* src/components/ConnectFour.css */
+
+.connect-four-game {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.connect-four-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  
+  /* --- THE KEY --- */
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 7 / 6;
+
+  background-color: var(--bg-dark);
+  border-radius: 16px;
+  padding: 10px;
+  gap: 8px;
+  border: 2px solid var(--border-color);
+}
+
+.cell {
+  background-color: transparent;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+  transition: background-color 0.2s ease;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cell:hover {
+  background-color: rgba(67, 72, 115, 0.5);
+}
+
+.piece {
+  width: 85%;
+  height: 85%;
+  border-radius: 50%;
+  animation: drop 0.4s cubic-bezier(0.5, 0.05, 0.5, 1.5);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,0.4);
+}
+
+.piece.player-1 {
+  --piece-color: var(--glow-primary);
+  background-image: radial-gradient(circle at 70% 30%, #fff, var(--piece-color) 70%);
+  box-shadow: 0 0 15px var(--piece-color);
+}
+
+.piece.player-2 {
+  --piece-color: var(--glow-accent);
+  background-image: radial-gradient(circle at 70% 30%, #fff, var(--piece-color) 70%);
+  box-shadow: 0 0 15px var(--piece-color);
+}
+
+.game-status { text-align: center; }
+.game-status.player-1 { color: var(--glow-primary); text-shadow: 0 0 5px var(--glow-primary); }
+.game-status.player-2 { color: var(--glow-accent); text-shadow: 0 0 5px var(--glow-accent); }
+
+.connect-four-game .game-button {
+  --btn-glow-color: var(--glow-danger);
+  margin: 0 auto;
+}
+
+@keyframes drop {
+  from { transform: translateY(-250px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

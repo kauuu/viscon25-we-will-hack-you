@@ -1,18 +1,38 @@
+// src/App.tsx
+
+import { useState } from "react";
 import "./App.css";
-import BingoBoard from "./components/BingoBoard";
-import BraintrotVideo from "./components/BraintrotVideo";
+import Lobby from "./components/Lobby";
+import LectureRoom from "./components/LectureRoom";
+
+// Define a type for our Room object
+export type Room = {
+  id: number;
+  name: string;
+};
 
 const App = () => {
+  const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
+  const [userName, setUserName] = useState<string>("");
+
+  const handleJoinRoom = (room: Room, name: string) => {
+    setUserName(name);
+    setCurrentRoom(room);
+  };
+
+  const handleLeaveRoom = () => {
+    setCurrentRoom(null);
+    setUserName(""); // It's good practice to clear the name on leave
+  };
+
   return (
-    <main className="app">
-      <div className="left-panel">
-        <h1>Boring Lecture BINGO</h1>
-        <BingoBoard />
-      </div>
-      <div className="right-panel">
-        <BraintrotVideo />
-      </div>
-    </main>
+    <div className="app-container">
+      {!currentRoom ? (
+        <Lobby onJoinRoom={handleJoinRoom} />
+      ) : (
+        <LectureRoom room={currentRoom} userName={userName} onLeaveRoom={handleLeaveRoom} />
+      )}
+    </div>
   );
 };
 
