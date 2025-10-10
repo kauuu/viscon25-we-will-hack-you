@@ -1,10 +1,10 @@
-FROM python:3.12-slim
+FROM python:3.13
 
-WORKDIR .
+WORKDIR /code
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY ./requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
-COPY . .
+COPY ./app /code/app
 
-CMD ["fastapi", "run", "main.py"]
+CMD ["fastapi", "run", "app/main.py"]
