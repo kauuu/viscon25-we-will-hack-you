@@ -435,7 +435,7 @@ def get_messages_from_room(room_code: str,
 
 
 
-@app.websocket("/ws")
+@app.websocket("/api/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     while True:
