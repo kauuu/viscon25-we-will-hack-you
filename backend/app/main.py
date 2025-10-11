@@ -42,6 +42,10 @@ def extract_user(request: Request) -> schemas.User:
         )
     return schemas.User(id=id, name=name)
 
+def get_player(id: str, db: Session) -> models.PlayerDB:
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == id).first()
+    return player
+
 def _create_board(room_code: str, db: Session) -> models.BoardDB:
     board_code = generate_room_code()
     board = models.BoardDB(code=board_code, size=25, room_id=room_code)
@@ -81,8 +85,8 @@ def register(nick: str, request: Request, db: Session = Depends(get_db)):
 def login(request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
-    if not player: 
-        HTTPException(
+    if player is None: 
+        raise HTTPException(
                 status_code=404, 
                 detail="Player not registered")
     else:
@@ -90,21 +94,38 @@ def login(request: Request, db: Session = Depends(get_db)):
                 "message": f"Player {player.id} logged in.", 
                 "player": player.__dict__};
 
-@app.post("api/rooms/addPlayer")
+@app.post("/api/rooms/join")
 def add_player_to_room(
         room_code: str, 
         request: Request, 
         db: Session = Depends(get_db)):
-    # TODO
-    return {"message": f""}
+    user = extract_user(request)
+    player = get_player(user.id, db)
+    if player is None:
+        raise HTTPException(
+                status_code=404,
+                detail="Player not registered")
+    room = db.query(models.RoomDB).filter(models.RoomDB.code == room_code).first()
+    if room is None:
+        raise HTTPException(
+                status_code=404,
+                detail="Room doesn't exist")
+    p_in_r = models.PlayerInRoomDB(room_code=room.code, player_id=player.id)
+    db.add(p_in_r)
+    db.commit()
+    db.refresh(p_in_r)
+    return {
+            "message": f"Added player {player.id} to room {room.code}", 
+            "p_in_r": p_in_r.__dict__}
 
-@app.get("api/rooms/getPlayers")
+@app.get("/api/rooms/getPlayers")
 def get_players_from_room(
         room_code: str, 
         request: Request, 
         db: Session = Depends(get_db)):
-    # TODO
-    return {"message": f""}
+    player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
+
+    return {"player_list": [r.player_id for r in player_list]}
 
 # opens a room
 @app.post("/api/rooms/open")
@@ -134,7 +155,7 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
 # see all open rooms
 @app.get("/api/rooms")
 def list_rooms(db: Session = Depends(get_db)):
-    open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
+    open_rooms = db.query(models.RoomDB).filter(True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
 
 ## boards
