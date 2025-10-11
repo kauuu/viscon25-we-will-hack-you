@@ -1,8 +1,29 @@
 /* src/App.css */
 
+/* Define global CSS variables (custom properties) */
+:root {
+  --bg-dark: #1a1a2e; /* Example dark background for the entire app */
+  --border-color: #555;
+  --glow-primary: #00aaff; /* A vibrant blue glow */
+  --glow-danger: #ff6b6b; /* Red for the leave button */
+  --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Your preferred font */
+}
+
+/* Basic reset and application of global variables */
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* Include padding and border in element's total width and height */
+  font-family: var(--font-main);
+  background-color: var(--bg-dark); /* Apply the global background color */
+  color: #e0e0e0; /* Default text color for the app */
+  overflow: hidden; /* Prevent body scrollbars if content is managed by child components */
+}
+
+/* Styles for the main application container */
 .app-container {
-  height: 100vh;
-  width: 100vw;
+  height: 100vh; /* Make the app container take the full viewport height */
+  width: 100vw; /* Make the app container take the full viewport width */
   display: flex;
   align-items: center;
   justify-content: center;

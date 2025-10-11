@@ -1,20 +1,48 @@
-// Clicker.tsx
-import React from 'react';
-import './Clicker.css'; // Still import your CSS file
+// src/components/Clicker.tsx
+import React, { useState, useRef } from 'react';
+import './Clicker.css';
 
-// Define the props interface for type safety
 interface ClickerProps {
-    src: string; // The URL of the content to embed in the iframe
+    name: string; // New prop: Name of this specific clicker
+    id: string;   // New prop: Unique ID for keys in lists
 }
 
-const Clicker: React.FC<ClickerProps> = ({ src }) => {
+const Clicker: React.FC<ClickerProps> = ({ name, id }) => {
+    const [count, setCount] = useState<number>(0);
+    const clickButtonRef = useRef<HTMLButtonElement>(null);
+
+    const handleButtonClick = () => {
+        setCount(prevCount => prevCount + 1);
+
+        // Animation: Add and remove a class for a visual "pop" effect
+        const button = clickButtonRef.current;
+        if (button) {
+            button.classList.remove('clicked-animation'); // Reset animation
+            // Trigger reflow to restart animation (a common trick)
+            void button.offsetWidth;
+            button.classList.add('clicked-animation');
+            // Remove the class after the animation duration (e.g., 0.2s)
+            setTimeout(() => {
+                button.classList.remove('clicked-animation');
+            }, 200);
+        }
+    };
+
     return (
-        <div className="clicker-container">
-            <iframe
-                src={src}
-                title="Clicker Game" // Always provide a title for iframes for accessibility
-                allowFullScreen // Allows the iframe content to go full screen
-            ></iframe>
+        <div className="single-clicker-card" data-id={id}>
+            <div className="clicker-header">
+                <h3>{name}</h3>
+            </div>
+            <div className="clicker-display">
+                <p className="click-count">{count}</p>
+            </div>
+            <button
+                ref={clickButtonRef}
+                onClick={handleButtonClick}
+                className="click-button"
+            >
+                Click Me!
+            </button>
         </div>
     );
 };

@@ -1,12 +1,18 @@
 // src/components/LectureRoom.tsx
-
+import React, { useState } from 'react';
 import BingoBoard from "./BingoBoard";
 import BoardGameSelector from "./BoardGameSelector";
-//import BraintrotVideo from "./BraintrotVideo";
-import Clicker from "./Clicker"; // ADD: Import your Clicker component
+import Clicker from "./Clicker"; // Import the updated Clicker component
 
 import "./LectureRoom.css";
+// --- FIX: Using 'import type' is better for type-only imports ---
 import type { Room } from "../App";
+
+// Define a type for a single clicker instance
+interface ClickerInstance {
+    id: string;
+    name: string;
+}
 
 interface LectureRoomProps {
     room: Room;
@@ -15,10 +21,25 @@ interface LectureRoomProps {
 }
 
 const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
-    // Define the source for your clicker game here.
-    // This could also come from props if it varies per room,
-    // or be a constant if it's always the same.
-    const clickerGameSrc = "/path/to/your/clicker.html"; // <--- IMPORTANT: Adjust this path!
+    const [clickers, setClickers] = useState<ClickerInstance[]>([]);
+    const [newClickerName, setNewClickerName] = useState<string>('');
+
+    const handleAddClicker = () => {
+        if (newClickerName.trim()) {
+            const newClicker: ClickerInstance = {
+                id: String(Date.now()), // Simple unique ID for now
+                name: newClickerName.trim(),
+            };
+            setClickers(prevClickers => [...prevClickers, newClicker]);
+            setNewClickerName(''); // Clear input after adding
+        }
+    };
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') {
+            handleAddClicker();
+        }
+    };
 
     return (
         <main className="lecture-room-container">
@@ -28,10 +49,35 @@ const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
             </div>
 
             <div className="right-panel">
-                <div className="clicker-wrapper"> {/* Changed class name for clarity */}
-                    {/* REPLACE BraintrotVideo with Clicker */}
-                    <Clicker src={clickerGameSrc} />
+                {/* Clicker Manager Section */}
+                <div className="clicker-manager-section">
+                    {/* Input bar and button to add new clickers */}
+                    <div className="clicker-add-form">
+                        <input
+                            type="text"
+                            value={newClickerName}
+                            onChange={(e) => setNewClickerName(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder="Name your new clicker"
+                            aria-label="New clicker name"
+                        />
+                        <button onClick={handleAddClicker}>
+                            Add Clicker
+                        </button>
+                    </div>
+
+                    {/* Container for all created clickers, now scrollable */}
+                    <div className="clickers-list-container">
+                        {clickers.length === 0 ? (
+                            <p className="no-clickers-message">Start by adding a clicker above!</p>
+                        ) : (
+                            clickers.map(clicker => (
+                                <Clicker key={clicker.id} id={clicker.id} name={clicker.name} />
+                            ))
+                        )}
+                    </div>
                 </div>
+
                 <div className="games-wrapper">
                     <BoardGameSelector />
                 </div>

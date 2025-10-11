@@ -1,23 +1,130 @@
-.clicker-container {
-    position: relative;
-    width: 100%;
-    max-width: 100%; /* Ensure it doesn't overflow its wrapper */
-    max-height: 100%; /* Ensure it doesn't overflow its wrapper */
+/* src/components/Clicker.css */
 
-    /* --- THE FIX --- */
-    /* Replaced the padding-top hack with the modern aspect-ratio property */
-    aspect-ratio: 16 / 9;
-
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-    border: 2px solid var(--border-color);
-    transition: all 0.3s ease;
+/* Container for all clickers, making them scrollable */
+.clickers-list-container {
+    padding: 15px;
+    display: flex; /* Arrange cards in a row, wrapping */
+    flex-wrap: wrap; /* Allow cards to wrap to the next line */
+    gap: 20px; /* Space between clicker cards */
+    max-height: calc(100% - 70px); /* Adjust based on input bar height in LectureRoom.tsx */
+    overflow-y: auto; /* Enable vertical scrolling */
+    border-top: 1px solid var(--border-color); /* Separator from input */
+    padding-top: 20px;
 }
 
-.clicker-container:hover {
+/* Individual clicker card styling */
+.single-clicker-card {
+    background-color: #363945; /* Slightly lighter than app background */
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    width: 250px; /* Fixed width for cards, adjust as needed */
+    flex-shrink: 0; /* Prevent cards from shrinking */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease-in-out;
+}
+
+.single-clicker-card:hover {
     border-color: var(--glow-primary);
-    box-shadow: 0 0 15px var(--glow-primary);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.clicker-header h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: var(--glow-primary); /* Use primary glow color for name */
+    font-size: 1.6em;
+    text-shadow: 0 0 5px rgba(0, 170, 255, 0.5);
+}
+
+.clicker-display {
+    flex-grow: 1; /* Allows display to take up available space */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px; /* Ensure consistent height */
+    margin-bottom: 20px;
+}
+
+.click-count {
+    font-size: 3.5em;
+    font-weight: bold;
+    color: #f1fa8c; /* Yellow for the count */
+    text-shadow: 0 0 10px rgba(241, 250, 140, 0.7);
+    margin: 0;
+}
+
+.click-button {
+    padding: 12px 25px;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #282c34;
+    background: linear-gradient(145deg, #6272a4, #44475a); /* Purpleish button */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: all 0.1s ease; /* Faster transition for animation */
+    outline: none;
+}
+
+.click-button:hover {
+    background: linear-gradient(145deg, #7b8aff, #5f667d);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+.click-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Click Animation */
+.clicked-animation {
+    animation: clickPop 0.2s ease-out forwards; /* 'forwards' keeps the end state */
+}
+
+@keyframes clickPop {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 20px 5px var(--glow-primary);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+}
+
+
+/* Styling for the input bar and button to add new clickers */
+.clicker-add-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    background-color: #282c34; /* Match app background */
+    border-bottom: 1px solid #444; /* Subtle separator */
+}
+
+.clicker-add-form input {
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background-color: #3a3f4a;
+    color: #e0e0e0;
+    font-size: 1em;
+    width: 200px; /* Fixed width for input */
 }
 
 .clicker-add-form input:focus {

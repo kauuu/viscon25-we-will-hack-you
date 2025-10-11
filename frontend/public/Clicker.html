@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Clicker Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #282c34; /* Dark background to match app */
+            color: #f0f0f0; /* Light text */
+            overflow: hidden; /* Prevent scrollbars inside iframe */
+            -webkit-user-select: none; /* Disable text selection */
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .clicker-content {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(145deg, #3a3f4a, #23272f); /* Subtle gradient */
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease-out;
+        }
+
+        .clicker-content:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #8be9fd; /* Vibrant blue similar to app header */
+            text-shadow: 0 0 8px rgba(139, 233, 253, 0.6);
+        }
+
+        #clickCount {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 40px;
+            color: #f1fa8c; /* Yellow for the count */
+            text-shadow: 0 0 10px rgba(241, 250, 140, 0.7);
+        }
+
+        button {
+            padding: 18px 40px;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #282c34;
+            background: linear-gradient(145deg, #6272a4, #44475a); /* Purpleish button */
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+            outline: none; /* Remove outline on focus */
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #7b8aff, #5f667d);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+<div class="clicker-content">
+    <h2>Your Clicks!</h2>
+    <div id="clickCount">0</div>
+    <button id="clickButton">Click Me!</button>
+</div>
+
+<script>
+    let count = 0;
+    const clickCountElement = document.getElementById('clickCount');
+    const clickButton = document.getElementById('clickButton');
+
+    function incrementClick() {
+        count++;
+        clickCountElement.textContent = count;
+    }
+
+    // Add event listener for click button
+    clickButton.addEventListener('click', incrementClick);
+
+    // Optional: Add keyboard support (e.g., Spacebar)
+    document.addEventListener('keydown', (
