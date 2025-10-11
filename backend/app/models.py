@@ -1,5 +1,6 @@
 from sqlalchemy import Column, String, Boolean, Integer, JSON
 from .database import Base
+import string
 
 class RoomDB(Base):
     __tablename__ = "rooms"
