@@ -1,4 +1,5 @@
-from sqlalchemy import Column, String, Boolean, Integer, JSON
+from sqlalchemy import Column, String, Boolean, Integer, ForeignKey, DateTime, JSON
+from sqlalchemy.orm import relationship
 from .database import Base
 import string
 
@@ -9,6 +10,21 @@ class RoomDB(Base):
     title = Column(String)
     is_open = Column(Boolean, default=True)
     owner_id = Column(String)
+
+    # bingo_boards = relationship("BingoBoardDB", back_populates="room")
+    # pdf_files = relationship("PDFFileMetaDB", back_populates="room")
+
+# class BingoCardDB(Base):
+#     __tablename__ = "bingo_cards"
+
+#     id = Column(String, primary_key=True, index=True)
+#     description = Column(String)
+#     checked = Column(Boolean, default=False)
+#     checked_by = Column(String, ForeignKey("users.id"))
+#     checked_at = Column(DateTime)
+#     board_id = Column(String, ForeignKey("bingo_boards.id"))
+#     board = relationship("BingoBoardDB", back_populates="bingo_cards")
+
 
 class BoardDB(Base):
     __tablename__ = "boards"
@@ -44,3 +60,12 @@ class PlayerInRoomDB(Base):
     player_id = Column(String,
                        primary_key=True)
 
+class PDFFileMetaDB(Base):
+    __tablename__ = "pdf_files_meta"
+
+    id = Column(String, primary_key=True, index=True)
+    filename = Column(String, nullable=False)
+    file_path = Column(String, nullable=False)
+
+    room_code = Column(String, ForeignKey("rooms.code"))
+    # room = relationship("RoomDB", back_populates="pdf_files")
