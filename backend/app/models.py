@@ -57,6 +57,8 @@ class PlayerInRoomDB(Base):
                        index=True)
     player_id = Column(String,
                        primary_key=True)
+    score =     Column(Integer, 
+                       default=0)
 
 class PDFFileMetaDB(Base):
     __tablename__ = "pdf_files_meta"
