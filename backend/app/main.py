@@ -62,14 +62,14 @@ def auth_me(request: Request):
 
 
 # register Player
-@app.post("/api/register", response_model=schemas.Player)
+@app.post("/api/register")
 def register(nick: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
-    player = db.PlayerDB(id=user.id, nick=nick)
+    player = models.PlayerDB(id=user.id, nick=nick)
     db.add(player)
     db.commit()
     db.refresh(player)
-    return {"message": f"", "player {nick} registered under id: {user.id}": player.__dict__}
+    return {"message": f"player {nick} registered under id: {user.id}", "player": player.__dict__}
 
 # opens a room
 @app.post("/api/rooms/open")
