@@ -5,21 +5,22 @@ import { useState } from "react";
 import type { Room } from "../App"; 
 import "./Lobby.css";
 
-function getLobbies() {
-  const rooms: Room[] = []
-  fetch("/api/rooms")
+async function getLobbies() {
+  let rooms: Room[] = []
+  await fetch("/api/rooms")
     .then((response) => response.json())
     .then((data) => {
       for (const room of data.open_rooms) {
         console.log(JSON.stringify(room))
-        rooms.push({ id: room.code, name: room.title, owner: room.owner_id})
+        const newRoom: Room = { id: room.code, name: room.title, owner: room.owner_id}
+        rooms.push(newRoom)
       }
     })
     return rooms;
 }
 
 // Mock data
-const staticRooms: Room[] = getLobbies()
+const staticRooms: Room[] = await getLobbies()
 //  { id: 1, name: "CS-101: Intro to Algorithms", owner: "user123" }
 
 
