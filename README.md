@@ -32,3 +32,12 @@ Introducing A bETHer Distraction. It transforms the passive experience of a lect
        - Persistent Leaderboard: Track points across multiple bingo rounds and games within a single lecture.
        - Achievements & Badges: Award badges for specific accomplishments.
     - Community Moderation: A simple voting system to temporarily mute or kick disruptive users from the anonymous chat to keep the vibe positive.
+
+## Requirements: Quick Start
+To start all the services, simply run:
+
+docker compose up --build
+This will build the containers and start the frontend, backend, and proxy. The application will then be available at:
+
+Frontend: http://localhost:8088
+Backend API: http://localhost:8088/api

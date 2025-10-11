@@ -9,13 +9,23 @@
   position: relative;
 }
 
-.left-panel, .right-panel { display: grid; overflow: hidden; }
-.left-panel { grid-template-rows: auto 1fr; gap: 2rem; justify-items: center; }
-.right-panel { grid-template-rows: 1fr 1.5fr; gap: 2rem; }
-.video-wrapper { min-height: 0; display: flex; align-items: center; justify-content: center; }
+.left-panel, .right-panel {
+  display: grid;
+  /* Keep overflow: hidden here for panels themselves, if necessary, but not for the specific clicker manager section */
+  overflow: hidden;
+}
+.left-panel {
+  grid-template-rows: auto 1fr;
+  gap: 2rem;
+  justify-items: center;
+}
+.right-panel {
+  grid-template-rows: 1.5fr 1fr; /* This determines vertical split for clickers and games */
+  gap: 2rem;
+}
+
 .games-wrapper { min-height: 0; overflow: hidden; }
 
-/* --- FIX: Consolidated H1 styling into this component's CSS --- */
 .left-panel h1 {
   align-self: end;
   font-size: clamp(2rem, 5vw, 2rem);
@@ -47,7 +57,34 @@
 }
 .leave-room-button:hover { background-color: var(--btn-glow-color); color: var(--bg-dark); text-shadow: none; box-shadow: 0 0 20px var(--btn-glow-color); transform: translateY(-2px); }
 
+/* New styles for the Clicker Manager section */
+.clicker-manager-section {
+  grid-row: 1 / 2; /* Position it in the first row of right-panel */
+  display: flex;
+  flex-direction: column; /* Stack input bar and clickers list vertically */
+  min-height: 0; /* Important for flex/grid items with overflow */
+  background-color: #2d303b; /* A distinct background for the clicker area */
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  border: 2px solid var(--border-color);
+  /* REMOVED: overflow: hidden; */ /* <--- THIS WAS THE CULPRIT! */
+}
+
+/* Styles for the "no clickers" message */
+.no-clickers-message {
+  color: #999;
+  text-align: center;
+  width: 100%; /* Take full width of its parent */
+  margin-top: 50px;
+  font-size: 1.2em;
+  flex-shrink: 0; /* Prevent from shrinking in flex container */
+}
+
 @media (max-width: 1024px) {
   .lecture-room-container { display: grid; height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto; padding-top: 60px; }
   .leave-room-button { top: 10px; right: 10px; }
+
+  /* Adjustments for right-panel in mobile view */
+  .right-panel { grid-template-rows: 1fr 1fr; } /* Distribute space more evenly */
+  .clicker-manager-section { max-height: 50vh; } /* Give it a max height to prevent overflow in smaller screens */
 }

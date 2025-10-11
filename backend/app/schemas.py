@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime
 from typing import List
+import string
 
 class Room(BaseModel):
     code: str
@@ -12,18 +13,15 @@ class User(BaseModel):
     id: str
     name: str
 
-class BingoCard(BaseModel): 
+class BingoCards(BaseModel):
     id: str
-    description: str
-    checked: bool
-    checked_by: str # user id is stored here
-    checked_at: datetime # when the user checked it at
+    text: str
 
 class BingoBoard(BaseModel):
     id: str
     size: int
     room_code: str
-    bingo_cards: List[BingoCard]
+    bingo_cards: List[str]
 
 class PDFFile(BaseModel):
     id: str

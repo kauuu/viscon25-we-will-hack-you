@@ -1,0 +1,177 @@
+/* src/components/Clicker.css */
+
+/* NEW: A main container for the whole feature */
+.clicker-zone-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
+    backdrop-filter: blur(5px);
+    overflow: hidden; /* Important: prevents children from overflowing the rounded corners */
+}
+
+/* Styling for the input bar and button to add new clickers */
+.clicker-add-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    flex-shrink: 0; /* Prevent this form from shrinking */
+}
+
+.clicker-add-form input {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 1rem;
+    width: 250px;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.clicker-add-form input:focus {
+    border-color: var(--glow-primary);
+    box-shadow: 0 0 10px var(--glow-primary);
+}
+
+.clicker-add-form button {
+    /* Re-using the game-button class for consistency */
+    --btn-glow-color: var(--glow-success);
+    font-family: var(--font-main);
+    background: transparent;
+    color: var(--btn-glow-color);
+    border: 2px solid var(--btn-glow-color);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.clicker-add-form button:hover {
+    background-color: var(--btn-glow-color);
+    color: var(--bg-dark);
+}
+
+.clicker-add-form input:disabled,
+.clicker-add-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* NEW: Styling for the error message */
+.clicker-error {
+    text-align: center;
+    padding: 0 15px 10px;
+    margin: 0;
+    background: none;
+    border: none;
+}
+
+
+/* --- THE MAIN FIX IS HERE --- */
+/* Container for all clickers */
+.clickers-list-container {
+    flex-grow: 1; /* Allow this container to fill available vertical space */
+    display: flex; /* Arrange cards in a row */
+    gap: 15px; /* Space between clicker cards */
+    padding: 15px;
+    min-height: 0; /* Flexbox bug fix for overflow */
+    border-top: 2px solid var(--border-color);
+}
+
+/* Individual clicker card styling */
+.single-clicker-card {
+    background-color: rgba(0,0,0,0.4);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease-in-out;
+
+    /* These properties allow the cards to shrink and share space equally */
+    flex: 1;
+    min-width: 0; /* Crucial for allowing flex items to shrink below their content size */
+}
+
+.single-clicker-card:hover {
+    border-color: var(--glow-primary);
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.clicker-header h3 {
+    margin: 0 0 10px 0;
+    color: var(--glow-primary);
+    text-shadow: 0 0 5px rgba(0, 170, 255, 0.5);
+    /* RESPONSIVE FONT SIZE */
+    font-size: clamp(0.9rem, 2vw, 1.4rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.clicker-display {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.click-count {
+    font-weight: bold;
+    color: #f1fa8c;
+    text-shadow: 0 0 10px rgba(241, 250, 140, 0.7);
+    margin: 0;
+    line-height: 1;
+    /* RESPONSIVE FONT SIZE */
+    font-size: clamp(2rem, 8vw, 4rem);
+}
+
+.click-button {
+    padding: 10px 15px;
+    font-weight: bold;
+    color: var(--text-primary);
+    background: var(--bg-light);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    transition: all 0.1s ease;
+    outline: none;
+     /* RESPONSIVE FONT SIZE */
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+}
+
+.click-button:hover {
+    border-color: var(--glow-secondary);
+    color: var(--glow-secondary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.click-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Click Animation */
+.clicked-animation {
+    animation: clickPop 0.2s ease-out forwards;
+}
+
+@keyframes clickPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); box-shadow: 0 0 20px 5px var(--glow-secondary); }
+    100% { transform: scale(1); }
+}
