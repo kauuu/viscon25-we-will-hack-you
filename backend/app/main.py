@@ -417,7 +417,7 @@ class ConnectionManager:
                     await ws.send_text(json.dumps(message))
                 except Exception:
                     dead.append(ws)
-            for ws in dead:
+
                 self.active_connections[room_id].remove(ws)
 
     async def broadcast_card_update(self, room_id: str, card_code: str, is_selected: bool):
@@ -471,8 +471,8 @@ class Subscription(BaseModel):
     monthly_fee: float
     start_date: datetime
 
-@app.websocket("/ws/bingo/{room_code}")
-def websocket_endpoint(room_code: str, body: Subscription):
+@app.webhooks.post("/ws/bingo/{room_code}")
+def webhook(room_code: str, body: Subscription):
     """
     When a new user subscribes to your service we'll send you a POST request with this
     data to the URL that you register for the event `/ws/bingo/room_code` in the dashboard.
