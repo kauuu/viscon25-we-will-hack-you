@@ -71,7 +71,8 @@ class PDFFileMetaDB(Base):
 class MessagesDB(Base):
     __tablename__ = "messages"
 
-    id = Column(Integer, primary_key=True)
-    player_id = (String)
-    message = (String)
-    time_stamp(Date)
+    id = Column(String, primary_key=True)
+    room_code = Column(String)
+    player_id = Column(String)
+    message = Column(String)
+    time_stamp = Column(DateTime)
