@@ -61,11 +61,10 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     loadPhrases();
   }, [roomId]);
 
-  useEffect(() => {
-    ws.onmessage = function(event) {
+  ws.onmessage = function(event) {
       return event
-            };
-  }, ws )
+  };
+  
 
   useEffect(() => {
     if (apiPhrases.length > 0) {
