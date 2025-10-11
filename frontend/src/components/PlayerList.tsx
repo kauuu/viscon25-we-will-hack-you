@@ -18,7 +18,7 @@ interface Player {
   score: number;
 }
 
-async function getPlayersInRoom(roomCode: string): Promise<Player[]> {
+async function getPlayersInRoom(roomCode: string): Promise<{nick: String, score: Number}[]> {
     try {
         let playerList = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
@@ -45,7 +45,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<Player[]>([]);
+    const [players, setPlayers] = useState<{nick: String, score: Number}[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
