@@ -7,7 +7,11 @@ import random, string
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Lecture Rooms API")
+app = FastAPI(
+        docs_url="/api/docs", 
+        openapi_url="/api/openapi.json", 
+        title="Lecture Rooms API"
+        )
 USE_MOCK_AUTHENTICATION = True
 
 # ----------------------
