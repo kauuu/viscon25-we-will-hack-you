@@ -34,7 +34,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<string[]>([]);
+    const [players, setPlayers] = useState<Object[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -61,9 +61,9 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
         <div className="player-list-container">
             {players.length > 0 ? (
                 players.map(player => (
-                    <div key={player} className="player-item">
-                        <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player)}</span>
-                        <span className="player-name">{player}</span>
+                    <div key={player.nick} className="player-item">
+                        <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
+                        <span className="player-name">{player.nick}</span>
                     </div>
                 ))
             ) : (
