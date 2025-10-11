@@ -192,7 +192,7 @@ def get_players_from_room(
         db: Session = Depends(get_db)):
     player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
 
-    return {"player_list": [r.player_id for r in player_list]}
+    return {"player_list": [db.query(models.PlayerDB).filter(models.PlayerDB.id == r.player_id).first().nick for r in player_list]}
 
 
 # opens a room
