@@ -30,7 +30,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [apiPhrases, setApiPhrases] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  var ws = new WebSocket('wss://' + window.location.host + '/api/ws');
+  var ws = new WebSocket('ws://' + window.location.host + '/api/ws');
 
   const generateBoard = (phrases: string[]) => {
     if (phrases.length < 24) return;
