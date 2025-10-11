@@ -73,7 +73,22 @@ def register(nick: str, request: Request, db: Session = Depends(get_db)):
         db.refresh(player)
         return {"message": f"player {nick} registered under id: {user.id}", "player": player.__dict__}
     else:
-        raise HTTPException(status_code=403, detail="You can only register once")
+        raise HTTPException(
+                status_code=403, 
+                detail="You can only register once")
+
+@app.get("/api/login")
+def login(request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
+    if not player: 
+        HTTPException(
+                status_code=404, 
+                detail="Player not registered")
+    else:
+        return {
+                "message": f"Player {player.id} logged in.", 
+                "player": player.__dict__};
 
 @app.post("api/rooms/addPlayer")
 def add_player_to_room(
