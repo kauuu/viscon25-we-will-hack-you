@@ -16,4 +16,8 @@ class BingoBoard(BaseModel):
     id: str
     size: int
     room_code: str
-    bingo_cards: List[str] = list(string.ascii_lowercase)
+    bingo_cards: List[str]
+
+class BingoCards(BaseModel):
+    id: str
+    text: str
