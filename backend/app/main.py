@@ -9,7 +9,6 @@ import json
 from uuid import uuid4
 from .ai import AIService
 import shutil
-from pydantic import BaseModel
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
@@ -418,7 +417,7 @@ class ConnectionManager:
                     await ws.send_text(json.dumps(message))
                 except Exception:
                     dead.append(ws)
-
+            for ws in dead:
                 self.active_connections[room_id].remove(ws)
 
     async def broadcast_card_update(self, room_id: str, card_code: str, is_selected: bool):
@@ -467,14 +466,17 @@ async def deselect_card(card_code: str, request: Request, db: Session = Depends(
 # WebSocket Endpoint
 # ==============================================================
 
-class Subscription(BaseModel):
-    username: str
-    monthly_fee: float
+@app.websocket("/ws/bingo")
+async def websocket_endpoint(websocket: WebSocket, room_id: str):
+    """Each player joins their room and receives updates when cards are selected/deselected"""
+    await manager.connect(room_id, websocket)
+    try:
+        while True:
+            # Keep connection alive; you can listen for client pings here if needed
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(room_id, websocket)
+    except Exception:
+        manager.disconnect(room_id, websocket)
 
-@app.webhooks.post("/ws/bingo/{room_code}")
-def webhook(room_code: str, body: Subscription):
-    """
-    When a new user subscribes to your service we'll send you a POST request with this
-    data to the URL that you register for the event `/ws/bingo/room_code` in the dashboard.
-    """
 

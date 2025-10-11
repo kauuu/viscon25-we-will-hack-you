@@ -66,7 +66,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   // WebSocket connection
   useEffect(() => {
     if (!roomId) return;
-    const socket = new WebSocket(`ws://${window.location.host}/ws/bingo/${roomId}`);
+    const socket = new WebSocket(`ws://${window.location.host}/ws/bingo`);
     ws.current = socket;
 
     socket.onmessage = (event) => {
