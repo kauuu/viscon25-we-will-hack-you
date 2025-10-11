@@ -101,6 +101,44 @@
   justify-content: center;
   align-items: center;
   animation: fadeIn 0.5s ease;
+  z-index: 20;
+}
+
+.claim-overlay {
+  background: rgba(13, 15, 24, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.claim-bingo-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(150px, 30vw, 200px);
+  height: clamp(150px, 30vw, 200px);
+  border-radius: 50%;
+  --btn-glow-color: var(--glow-success);
+  font-family: var(--font-main);
+  background: transparent;
+  color: var(--btn-glow-color);
+  border: 4px solid var(--btn-glow-color);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color);
+  text-shadow: 0 0 8px var(--btn-glow-color);
+  animation: pulse 1.5s infinite;
+}
+
+.claim-bingo-button:hover {
+  background-color: var(--btn-glow-color);
+  color: var(--bg-dark);
+  text-shadow: none;
+  box-shadow: 0 0 30px var(--btn-glow-color);
+  transform: translate(-50%, -50%) scale(1.1);
+  animation-play-state: paused;
 }
 
 .bingo-text {
@@ -116,4 +154,10 @@
 @keyframes flicker {
   0%, 18%, 22%, 25%, 53%, 57%, 100% { text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success), 0 0 40px var(--glow-success); }
   20%, 24%, 55% { text-shadow: none; }
+}
+
+@keyframes pulse {
+  0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color); }
+  70% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 30px var(--btn-glow-color), inset 0 0 15px var(--btn-glow-color); }
+  100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color); }
 }

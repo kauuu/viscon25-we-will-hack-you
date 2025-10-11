@@ -1,0 +1,75 @@
+/* src/components/LiveComments.css */
+
+.comments-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.messages-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px 15px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message-item {
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border-left: 3px solid var(--glow-secondary);
+    animation: fadeIn 0.3s ease;
+}
+
+.message-author {
+    font-weight: 700;
+    color: var(--glow-secondary);
+    margin-right: 8px;
+    font-size: 0.9rem;
+}
+
+.message-text {
+    margin: 0;
+    display: inline;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.comment-form {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.comment-form .lobby-input {
+    flex-grow: 1;
+    padding: 12px;
+    font-size: 1rem;
+}
+
+.comment-form .game-button {
+    padding: 12px 24px;
+    font-size: 1rem;
+    --btn-glow-color: var(--glow-secondary);
+}
+
+/* Scrollbar styling */
+.messages-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.messages-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.messages-list::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 10px;
+}

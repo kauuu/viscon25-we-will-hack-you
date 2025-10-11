@@ -1,14 +1,10 @@
-// src/components/LectureRoom.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BingoBoard from "./BingoBoard";
 import BoardGameSelector from "./BoardGameSelector";
-import Clicker from "./Clicker"; // Import the updated Clicker component
-
+import Clicker from "./Clicker";
 import "./LectureRoom.css";
-// --- FIX: Using 'import type' is better for type-only imports ---
 import type { Room } from "../App";
 
-// Define a type for a single clicker instance
 interface ClickerInstance {
     id: string;
     name: string;
@@ -20,68 +16,67 @@ interface LectureRoomProps {
   onLeaveRoom: () => void;
 }
 
+const LectureRoom = ({ room, onLeaveRoom, userName }: LectureRoomProps) => {
+    const [clickers, setClickers] = useState<ClickerInstance[]>([]);
+    const [newClickerName, setNewClickerName] = useState<string>('');
+    const [error, setError] = useState<string | null>(null);
+    
+    const handleAddClicker = (e: React.FormEvent) => {
+        e.preventDefault();
 
-const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
-      const [clickers, setClickers] = useState<ClickerInstance[]>([]);
-      const [newClickerName, setNewClickerName] = useState<string>('');
-      
-      const handleAddClicker = () => {
-        if (newClickerName.trim()) {
-            const newClicker: ClickerInstance = {
-                id: String(Date.now()), // Simple unique ID for now
-                name: newClickerName.trim(),
-            };
-            setClickers(prevClickers => [...prevClickers, newClicker]);
-            setNewClickerName(''); // Clear input after adding
+        if (clickers.length >= 8) {
+            setError('Maximum of 8 clickers reached.');
+            return;
         }
+
+        if (!newClickerName.trim()) {
+            setError('Please enter a name for the clicker.');
+            return;
+        }
+
+        const newClicker: ClickerInstance = {
+            id: String(Date.now()),
+            name: newClickerName.trim(),
+        };
+        setClickers(prevClickers => [...prevClickers, newClicker]);
+        setNewClickerName('');
+        setError(null);
     };
 
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter') {
-            handleAddClicker();
-        }
-    };
-
-      return (
-        // --- FIX: Changed className to match CSS file for clarity ---
+    return (
         <main className="lecture-room-container">
-        <div className="left-panel">
-        <h1>{room.name}</h1>
-        <BingoBoard roomId={room.code} /> 
-        </div>
+            <div className="left-panel">
+                <h1>{room.name}</h1>
+                <BingoBoard roomId={room.code} /> 
+            </div>
 
             <div className="right-panel">
-                {/* Clicker Manager Section */}
-                <div className="clicker-manager-section">
-                    {/* Input bar and button to add new clickers */}
-                    <div className="clicker-add-form">
+                <div className="clicker-zone-container">
+                    <form className="clicker-add-form" onSubmit={handleAddClicker}>
                         <input
                             type="text"
                             value={newClickerName}
                             onChange={(e) => setNewClickerName(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder="Name your new clicker"
+                            placeholder="New Clicker Name..."
                             aria-label="New clicker name"
+                            disabled={clickers.length >= 8}
                         />
-                        <button onClick={handleAddClicker}>
-                            Add Clicker
+                        <button type="submit" disabled={clickers.length >= 8}>
+                            Add
                         </button>
-                    </div>
+                    </form>
 
-                    {/* Container for all created clickers, now scrollable */}
+                    {error && <p className="error-message clicker-error">{error}</p>}
+
                     <div className="clickers-list-container">
-                        {clickers.length === 0 ? (
-                            <p className="no-clickers-message">Start by adding a clicker above!</p>
-                        ) : (
-                            clickers.map(clicker => (
-                                <Clicker key={clicker.id} id={clicker.id} name={clicker.name} />
-                            ))
-                        )}
+                        {clickers.map(clicker => (
+                            <Clicker key={clicker.id} id={clicker.id} name={clicker.name} />
+                        ))}
                     </div>
                 </div>
 
                 <div className="games-wrapper">
-                    <BoardGameSelector />
+                    <BoardGameSelector userName={userName} />
                 </div>
             </div>
 
