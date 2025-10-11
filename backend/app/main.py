@@ -9,6 +9,7 @@ import json
 from uuid import uuid4
 from .ai import AIService
 import shutil
+from pydantic import BaseModel
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
