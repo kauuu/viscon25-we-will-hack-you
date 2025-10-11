@@ -9,6 +9,7 @@ import LectureRoom from "./components/LectureRoom";
 export type Room = {
   id: number;
   name: string;
+  owner: string;
 };
 
 const App = () => {

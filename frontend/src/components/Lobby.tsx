@@ -5,12 +5,24 @@ import { useState } from "react";
 import type { Room } from "../App"; 
 import "./Lobby.css";
 
+async function getRooms() {
+  let rooms: Room[] = []
+  await fetch("/api/rooms")
+    .then((response) => response.json())
+    .then((data) => {
+      for (const room of data.open_rooms) {
+        console.log(JSON.stringify(room))
+        const newRoom: Room = { id: room.code, name: room.title, owner: room.owner_id}
+        rooms.push(newRoom)
+      }
+    })
+    return rooms;
+}
+
 // Mock data
-const staticRooms: Room[] = [
-  { id: 1, name: "CS-101: Intro to Algorithms" },
-  { id: 2, name: "PHY-240: Quantum Mechanics" },
-  { id: 3, name: "HIST-300: The Roman Empire" },
-];
+const staticRooms: Room[] = await getRooms()
+//  { id: 1, name: "CS-101: Intro to Algorithms", owner: "user123" }
+
 
 interface LobbyProps {
   onJoinRoom: (room: Room, userName: string) => void;
@@ -43,7 +55,15 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     const newRoom: Room = {
       id: Date.now(),
       name: newRoomName.trim(),
+      owner: userName
     };
+    fetch("/api/rooms/open?title=" + newRoomName.trim(), {
+      method: "POST",
+      headers: {
+        "accept": "application/json"
+      }
+    });
+
     onJoinRoom(newRoom, userName.trim());
   };
 
