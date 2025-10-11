@@ -20,11 +20,18 @@ interface Player {
 
 async function getPlayersInRoom(roomCode: string): Promise<string[]> {
     try {
+        let playerList = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
+        data.player_list.forEach((player: {nick: string, score: Number}) => function() {
+          var new_player = Object.create({})
+          new_player.nick = player.nick
+          new_player.score = player.score
+          playerList.push(new_player)
+        });
         return data.player_list || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
