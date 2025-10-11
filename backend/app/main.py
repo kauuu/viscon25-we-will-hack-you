@@ -373,6 +373,8 @@ async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
 
 @app.post("/api/post-message")
 def add_message_to_room(room_code: str, 
+    if not isinstance(title, str):
+        raise HTTPException(status_code=400, detail="Field 'title' must be a string")
                         request: Request, 
                         data: dict = Body(...),
                         db: Session = Depends(get_db)):
@@ -389,5 +391,6 @@ def add_message_to_room(room_code: str,
                                 time_stamp=now)
     db.add(message)
     db.commit()
+    db.refresh(messages)
 
     return {"message": "Succesfully posted message", "message": message.__dict__}
