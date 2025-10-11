@@ -20,7 +20,7 @@
   justify-items: center;
 }
 .right-panel {
-  grid-template-rows: 5fr 1fr; /* This determines vertical split for clickers and games */
+  grid-template-rows: 1.5fr 1fr; /* This determines vertical split for clickers and games */
   gap: 2rem;
 }
 
