@@ -16,7 +16,7 @@ const getStableEmoji = (name: string) => {
 
 async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number}[]> {
     try {
-        let playerList = []
+        let playerList: {nick: string, score: number}[] = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
@@ -28,7 +28,7 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score:
           new_player.score = player.score
           playerList.push(new_player)
         });
-        return data.player_list || [];
+        return playerList || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
         return [];
