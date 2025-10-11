@@ -60,6 +60,17 @@ def _create_board(room_code: str, db: Session) -> models.BoardDB:
 def auth_me(request: Request):
     return extract_user(request)
 
+
+# register Player
+@app.post(nick: str, "/api/register", response_model=schemas.Player)
+def register(request: Request):
+    user = extract_user(request)
+    player = db.PlayerDB(id=user.id, nick=nick)
+    db.add(player)
+    db.commit()
+    db.refresh(player)
+    return {"message": f"", "player {nick} registered under id: {user.id}": player.__dict__}
+
 # opens a room
 @app.post("/api/rooms/open")
 def open_room(title: str, request: Request, db: Session = Depends(get_db)):
