@@ -267,7 +267,7 @@ def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db
     return {"message": f"Card {card.code} deselected by {user.id}"}
 
 
-@app.post("/upload-pdf/", response_model=schemas.PDFFile)
+@app.post("/api/pdfs/upload-pdf/", response_model=schemas.PDFFile)
 async def upload_pdf(room_code: str, file: UploadFile = File(...),  db: Session = Depends(get_db)):
     # Ensure the uploaded file is a PDF
     if file.content_type != "application/pdf":
@@ -297,7 +297,7 @@ async def upload_pdf(room_code: str, file: UploadFile = File(...),  db: Session 
 
     return pdf_file
 
-@app.delete("/clear-room-pdfs/")
+@app.delete("/api/pdfs/clear-room-pdfs/")
 async def clear_room_pdfs(room_code: str, db: Session = Depends(get_db)):
     # Query all PDFs associated with the room
     pdfs_to_delete = db.query(models.PDFFileMetaDB).filter(models.PDFFileMetaDB.room_code == room_code).all()
@@ -322,14 +322,14 @@ async def clear_room_pdfs(room_code: str, db: Session = Depends(get_db)):
         print(f"An error occurred: {e}")
 
 
-@app.get("/get-room-pdfs/")
+@app.get("/api/pdfs/get-room-pdfs/")
 async def get_room_pdfs(room_code: str, db: Session = Depends(get_db)):
     # Query all PDFs associated with the room
     pdfs_room = db.query(models.PDFFileMetaDB).filter(models.PDFFileMetaDB.room_code == room_code).all()
     
     return pdfs_room
 
-@app.get("/generate-keywords/")
+@app.get("/api/generate-keywords/")
 async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
     keywords = ai_service.extract_keywords(room_code)
     return keywords
