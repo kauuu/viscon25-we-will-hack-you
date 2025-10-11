@@ -66,13 +66,14 @@ def auth_me(request: Request):
 def register(nick: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
-    if player.id == user.id:
+    if not player:
+        player = models.PlayerDB(id=user.id, nick=nick)
+        db.add(player)
+        db.commit()
+        db.refresh(player)
+        return {"message": f"player {nick} registered under id: {user.id}", "player": player.__dict__}
+    else:
         raise HTTPException(status_code=403, detail="You can only register once")
-    player = models.PlayerDB(id=user.id, nick=nick)
-    db.add(player)
-    db.commit()
-    db.refresh(player)
-    return {"message": f"player {nick} registered under id: {user.id}", "player": player.__dict__}
 
 # opens a room
 @app.post("/api/rooms/open")
