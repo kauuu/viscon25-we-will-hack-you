@@ -22,12 +22,10 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score:
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
-        data.player_list.forEach((player: {player_name: string, score: number}) => function() {
-          var new_player = Object.create({})
-          new_player.nick = player.player_name
-          new_player.score = player.score
-          playerList.push(new_player)
-        });
+        playerList = data.player_list.map((player: any) => ({
+          nick: player.player_name,
+          score: player.score
+        }));
         return playerList || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
