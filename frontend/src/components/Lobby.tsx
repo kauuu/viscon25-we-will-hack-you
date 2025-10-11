@@ -64,7 +64,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       }})
       .then((response) => response.json())
       .then((data) => {
-        newRoom.id = data.room.code
+        newRoom.code = data.room.code
 
       })
       .then(() => onJoinRoom(newRoom, userName.trim()))
