@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File, Body
 from sqlalchemy.orm import Session
+from PyPDF2 import PdfReader
 from . import models, schemas
 from .database import SessionLocal, engine
 import random, string
@@ -368,6 +369,28 @@ async def get_room_pdfs(room_code: str, db: Session = Depends(get_db)):
 async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
     keywords = ai_service.extract_keywords(room_code)
     return keywords
+
+@app.post("/api/generate-cards-directly-from-pdf")
+async def generate_cards_from_pdf(room_code: str, file: UploadFile = File(...),  db: Session = Depends(get_db)):
+     # Ensure the uploaded file is a PDF
+    if file.content_type != "application/pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+
+    # Read the uploaded PDF file
+    try:
+        pdf_reader = PdfReader(file.file)
+        extracted_text = ""
+
+        # Extract text from each page
+        for page in pdf_reader.pages:
+            extracted_text += page.extract_text()
+
+        # Get Keywords from LLM
+        keywords = ai_service.extract_keywords_from_pdf(extracted_text)
+        return keywords
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred while processing the PDF: {e}")
 
 
 
