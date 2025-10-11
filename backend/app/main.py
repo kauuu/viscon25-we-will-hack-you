@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File
+from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File, Body
 from sqlalchemy.orm import Session
 from . import models, schemas
 from .database import SessionLocal, engine
@@ -60,12 +60,30 @@ def extract_user(request: Request) -> schemas.User:
         )
     return schemas.User(id=id, name=name)
 
+def get_player(id: str, db: Session) -> models.PlayerDB:
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == id).first()
+    return player
+
 def _create_board(room_code: str, db: Session) -> models.BoardDB:
     board_code = generate_room_code()
     board = models.BoardDB(code=board_code, size=25, room_id=room_code)
     db.add(board)
     # NOTE: We don't call db.commit() here, letting the calling function manage the transaction
     return board
+
+def _create_cards(board_id: str, card_texts: list, db: Session):
+    new_cards = []
+    for text in card_texts:
+        card_id = generate_room_code()
+        card = models.CardDB(
+            code=card_id,
+            text=text,
+            board_id=board_id
+        )
+        db.add(card)
+        new_cards.append(card)
+    return new_cards
+
 
 # ----------------------
 # Endpoints
@@ -99,8 +117,8 @@ def register(nick: str, request: Request, db: Session = Depends(get_db)):
 def login(request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
-    if not player: 
-        HTTPException(
+    if player is None: 
+        raise HTTPException(
                 status_code=404, 
                 detail="Player not registered")
     else:
@@ -108,34 +126,83 @@ def login(request: Request, db: Session = Depends(get_db)):
                 "message": f"Player {player.id} logged in.", 
                 "player": player.__dict__};
 
-@app.post("api/rooms/addPlayer")
+@app.post("/api/rooms/join")
 def add_player_to_room(
         room_code: str, 
         request: Request, 
         db: Session = Depends(get_db)):
-    # TODO
-    return {"message": f""}
+    user = extract_user(request)
+    player = get_player(user.id, db)
+    if player is None:
+        raise HTTPException(
+                status_code=404,
+                detail="Player not registered")
+    room = db.query(models.RoomDB).filter(models.RoomDB.code == room_code).first()
+    if room is None:
+        raise HTTPException(
+                status_code=404,
+                detail="Room doesn't exist")
+    p_in_r = models.PlayerInRoomDB(room_code=room.code, player_id=player.id)
+    db.add(p_in_r)
+    db.commit()
+    db.refresh(p_in_r)
+    return {
+            "message": f"Added player {player.id} to room {room.code}", 
+            "p_in_r": p_in_r.__dict__}
 
-@app.get("api/rooms/getPlayers")
+@app.get("/api/rooms/getPlayers")
 def get_players_from_room(
         room_code: str, 
         request: Request, 
         db: Session = Depends(get_db)):
-    # TODO
-    return {"message": f""}
+    player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
+
+    return {"player_list": [r.player_id for r in player_list]}
 
 # opens a room
 @app.post("/api/rooms/open")
-def open_room(title: str, request: Request, db: Session = Depends(get_db)):
+def open_room(
+    request: Request,
+    data: dict = Body(...),
+    db: Session = Depends(get_db)
+):
     user = extract_user(request)
+
+    # Extract values manually
+    title = data.get("title")
+    cards = data.get("cards")
+
+    # Validate
+    if not isinstance(title, str):
+        raise HTTPException(status_code=400, detail="Field 'title' must be a string")
+    if not isinstance(cards, list) or not all(isinstance(c, str) for c in cards):
+        raise HTTPException(status_code=400, detail="Field 'cards' must be a list of strings")
+
+    # Create room
     code = generate_room_code()
     room = models.RoomDB(code=code, title=title, owner_id=user.id)
     db.add(room)
-    board = _create_board(room_code=code, db=db) 
-    # Commit the transaction for both room and board
+
+    # Create board + cards
+    board = _create_board(room_code=code, db=db)
+    created_cards = _create_cards(board_id=board.code, card_texts=cards, db=db)
+
+    # Commit all
     db.commit()
     db.refresh(room)
-    return {"message": f"Room opened by {user.name}", "room": room.__dict__, "board_code": board.code}
+
+    return {
+        "message": f"Room opened by {user.name}",
+        "room": {
+            "code": room.code,
+            "title": room.title,
+            "owner_id": room.owner_id,
+            "is_open": room.is_open,
+        },
+        "board_code": board.code,
+        "cards": [c.text for c in created_cards],
+    }
+
 
 @app.post("/api/rooms/close/{room_code}")
 def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
@@ -152,7 +219,7 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
 # see all open rooms
 @app.get("/api/rooms")
 def list_rooms(db: Session = Depends(get_db)):
-    open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
+    open_rooms = db.query(models.RoomDB).filter(True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
 
 ## boards
@@ -163,12 +230,41 @@ def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 
     return {"open_boards": [b.__dict__ for b in board]}
 
+
+
 @app.get("/api/board/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
-    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    card_texts = db.query(models.CardDB.text)\
+        .join(models.BoardDB, models.BoardDB.code == models.CardDB.board_id)\
+        .filter(models.BoardDB.room_id == room_code)\
+        .all()
     return {
-        "phrases": board.bingo_cards
+        "phrases": [text[0] for text in card_texts]
     }
+
+@app.get("/api/board/retrieve_all_cards")
+def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'    
+    cards = db.query(models.CardDB).all()
+    return {"cards": [c.__dict__ for c in cards]}
+
+@app.post("/api/cards/select/{card_code}")
+def select_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == None:
+        card.is_selected = True
+        card.selected_by = user.id
+    db.commit()
+    return {"message": f"Card {card.code} selected by {user.id}"}
+
+@app.post("/api/cards/deselect/{card_code}")
+def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == user.id:
+        card.is_selected = False
+    db.commit()
+    return {"message": f"Card {card.code} deselected by {user.id}"}
 
 
 @app.post("/upload-pdf/", response_model=schemas.PDFFile)
