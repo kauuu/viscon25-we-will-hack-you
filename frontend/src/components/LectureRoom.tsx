@@ -21,8 +21,11 @@ interface LectureRoomProps {
 }
 
 
-
-const handleAddClicker = () => {
+const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
+      const [clickers, setClickers] = useState<ClickerInstance[]>([]);
+      const [newClickerName, setNewClickerName] = useState<string>('');
+      
+      const handleAddClicker = () => {
         if (newClickerName.trim()) {
             const newClicker: ClickerInstance = {
                 id: String(Date.now()), // Simple unique ID for now
@@ -39,9 +42,6 @@ const handleAddClicker = () => {
         }
     };
 
-    const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
-      const [clickers, setClickers] = useState<ClickerInstance[]>([]);
-      const [newClickerName, setNewClickerName] = useState<string>('');
       return (
         // --- FIX: Changed className to match CSS file for clarity ---
         <main className="lecture-room-container">
