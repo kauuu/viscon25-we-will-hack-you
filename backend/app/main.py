@@ -383,6 +383,9 @@ def add_message_to_room(room_code: str,
         raise HTTPException(status_code=400, detail="Field 'message' must be a string")
     now = datetime.now()
     player = get_player(user.id, db)
+    if not player:
+        raise HTTPException(status_code=404,
+                            detail="player not found")
     message = models.MessagesDB(id=id,
                                 room_code=room_code,
                                 player_nick=player.nick,
