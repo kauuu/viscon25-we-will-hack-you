@@ -15,32 +15,14 @@ interface ClickerInstance {
 }
 
 interface LectureRoomProps {
-<<<<<<< HEAD
   room: Room; 
   userName: string;
   onLeaveRoom: () => void;
 }
 
-const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
-  return (
-    // --- FIX: Changed className to match CSS file for clarity ---
-    <main className="lecture-room-container">
-      <div className="left-panel">
-        <h1>{room.name}</h1>
-        <BingoBoard roomId={room.code} /> 
-      </div>
-=======
-    room: Room;
-    userName: string; // userName is not used in the current render, but kept in props
-    onLeaveRoom: () => void;
-}
 
-const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
-    const [clickers, setClickers] = useState<ClickerInstance[]>([]);
-    const [newClickerName, setNewClickerName] = useState<string>('');
->>>>>>> clicker
 
-    const handleAddClicker = () => {
+const handleAddClicker = () => {
         if (newClickerName.trim()) {
             const newClicker: ClickerInstance = {
                 id: String(Date.now()), // Simple unique ID for now
@@ -57,12 +39,16 @@ const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
         }
     };
 
-    return (
+    const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
+      const [clickers, setClickers] = useState<ClickerInstance[]>([]);
+      const [newClickerName, setNewClickerName] = useState<string>('');
+      return (
+        // --- FIX: Changed className to match CSS file for clarity ---
         <main className="lecture-room-container">
-            <div className="left-panel">
-                <h1>{room.name}</h1>
-                <BingoBoard />
-            </div>
+        <div className="left-panel">
+        <h1>{room.name}</h1>
+        <BingoBoard roomId={room.code} /> 
+        </div>
 
             <div className="right-panel">
                 {/* Clicker Manager Section */}
