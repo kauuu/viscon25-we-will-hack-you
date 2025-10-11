@@ -114,6 +114,11 @@ def add_player_to_room(
         request: Request, 
         db: Session = Depends(get_db)):
     user = extract_user(request)
+    p_in_r = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).filter(models.PlayerInRoomDB.player_id == user.id).first()
+    if p_in_r is not None:
+        raise HTTPException(
+                status_code=403,
+                detail="Player already joined this room")
     player = get_player(user.id, db)
     if player is None:
         raise HTTPException(
@@ -131,6 +136,22 @@ def add_player_to_room(
     return {
             "message": f"Added player {player.id} to room {room.code}", 
             "p_in_r": p_in_r.__dict__}
+
+@app.post("/api/rooms/leave")
+def remove_player_from_room(
+        room_code: str,
+        request: Request,
+        db: Session = Depends(get_db)):
+    user = extract_user(request)
+    p_in_r = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).filter(models.PlayerInRoomDB.player_id == user.id).first()
+    if p_in_r is None:
+        raise HTTPException(
+                status_code=404,
+                detail="player is not part of that room")
+    db.delete(p_in_r)
+    db.commit()
+    return {"message": f"Player {user.id} successfully left room {room_code}", "p_in_r": p_in_r.__dict__}
+
 
 @app.get("/api/rooms/getPlayers")
 def get_players_from_room(
