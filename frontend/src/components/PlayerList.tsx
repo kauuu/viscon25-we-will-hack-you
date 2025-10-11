@@ -18,7 +18,7 @@ interface Player {
   score: number;
 }
 
-async function getPlayersInRoom(roomCode: string): Promise<string[]> {
+async function getPlayersInRoom(roomCode: string): Promise<Player[]> {
     try {
         let playerList = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
