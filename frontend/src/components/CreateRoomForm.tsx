@@ -1,96 +1,109 @@
-// src/components/CreateRoomForm.tsx
-
-import { useState } from "react";
+import React, { useState } from "react";
 import "./CreateRoomForm.css";
 
-// Define the structure of the data this form will collect
 export interface NewRoomData {
   courseName: string;
   bingoTheme: string;
-  lectureFile: File | null;
+  lectureFile?: File;
 }
 
-// Define the props our component will accept
 interface CreateRoomFormProps {
   onCreate: (data: NewRoomData) => void;
   onClose: () => void;
+  isLoading?: boolean;
 }
 
-const CreateRoomForm = ({ onCreate, onClose }: CreateRoomFormProps) => {
+const CreateRoomForm: React.FC<CreateRoomFormProps> = ({
+  onCreate,
+  onClose,
+  isLoading = false,
+}) => {
   const [courseName, setCourseName] = useState("");
   const [bingoTheme, setBingoTheme] = useState("Funny");
-  const [lectureFile, setLectureFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setLectureFile(e.target.files[0]);
-    }
-  };
+  const [lectureFile, setLectureFile] = useState<File | undefined>(undefined);
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault(); // Prevent the default browser form submission
-    if (!courseName.trim()) {
-      setError("Please enter a course name.");
-      return;
-    }
-    setError(null);
+    e.preventDefault();
     onCreate({ courseName, bingoTheme, lectureFile });
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay">
+      <div className="modal-content">
         <div className="modal-header">
-          <h2>Create New Lecture Room</h2>
-          <button className="close-button" onClick={onClose}>&times;</button>
+          <h2>Create a New Room</h2>
+          <button
+            className="close-button"
+            onClick={onClose}
+            disabled={isLoading}
+          >
+            &times;
+          </button>
         </div>
-        <form onSubmit={handleSubmit} className="create-room-form">
+
+        <form className="create-room-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="courseName">Course Name</label>
             <input
               id="courseName"
               type="text"
               className="lobby-input"
-              placeholder="e.g., Quantum Physics 101"
+              placeholder="Enter course name"
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
+              required
+              disabled={isLoading}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="bingoTheme">Bingo Card Theme</label>
+            <label htmlFor="bingoTheme">Bingo Theme</label>
             <select
               id="bingoTheme"
               className="lobby-input"
               value={bingoTheme}
               onChange={(e) => setBingoTheme(e.target.value)}
+              disabled={isLoading}
             >
               <option value="Funny">Funny</option>
-              <option value="Serious">Serious</option>
-              <option value="Technical">Technical Jargon</option>
-              <option value="Student Life">Student Life</option>
+              <option value="AI">AI</option>
+              <option value="Education">Education</option>
+              <option value="Random">Random</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="lectureFile">Lecture Script (Optional PDF)</label>
+            <label htmlFor="lectureFile">Lecture PDF (optional)</label>
             <input
               id="lectureFile"
               type="file"
-              className="lobby-input file-input"
               accept=".pdf"
-              onChange={handleFileChange}
+              className="file-input"
+              onChange={(e) => setLectureFile(e.target.files?.[0])}
+              disabled={isLoading}
             />
-             <small>{lectureFile ? `Selected: ${lectureFile.name}` : "Upload to auto-generate bingo topics."}</small>
+            <small>
+              If provided, keywords will be extracted to create unique bingo
+              cards.
+            </small>
           </div>
 
-          {error && <p className="error-message">{error}</p>}
-
-          <button type="submit" className="game-button create-button">
-            Create & Join Room
+          <button
+            type="submit"
+            className="create-button game-button"
+            disabled={isLoading}
+          >
+            {isLoading ? "Creating..." : "Create Room"}
           </button>
         </form>
+
+        {/* 🌀 Overlay spinner */}
+        {isLoading && (
+          <div className="loading-overlay">
+            <div className="spinner"></div>
+            <p>Generating cards...</p>
+          </div>
+        )}
       </div>
     </div>
   );
