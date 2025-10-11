@@ -1,6 +1,3 @@
-/* src/components/Clicker.css */
-
-/* NEW: A main container for the whole feature */
 .clicker-zone-container {
     width: 100%;
     height: 100%;
@@ -10,17 +7,16 @@
     border-radius: 16px;
     border: 2px solid var(--border-color);
     backdrop-filter: blur(5px);
-    overflow: hidden; /* Important: prevents children from overflowing the rounded corners */
+    overflow: hidden;
 }
 
-/* Styling for the input bar and button to add new clickers */
 .clicker-add-form {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
     padding: 15px;
-    flex-shrink: 0; /* Prevent this form from shrinking */
+    flex-shrink: 0;
 }
 
 .clicker-add-form input {
@@ -41,7 +37,6 @@
 }
 
 .clicker-add-form button {
-    /* Re-using the game-button class for consistency */
     --btn-glow-color: var(--glow-success);
     font-family: var(--font-main);
     background: transparent;
@@ -65,7 +60,6 @@
     cursor: not-allowed;
 }
 
-/* NEW: Styling for the error message */
 .clicker-error {
     text-align: center;
     padding: 0 15px 10px;
@@ -74,19 +68,27 @@
     border: none;
 }
 
-
-/* --- THE MAIN FIX IS HERE --- */
-/* Container for all clickers */
 .clickers-list-container {
-    flex-grow: 1; /* Allow this container to fill available vertical space */
-    display: flex; /* Arrange cards in a row */
-    gap: 15px; /* Space between clicker cards */
+    min-height: 0;
     padding: 15px;
-    min-height: 0; /* Flexbox bug fix for overflow */
     border-top: 2px solid var(--border-color);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
 }
 
-/* Individual clicker card styling */
+.clickers-placeholder {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    min-height: 150px;
+}
+
 .single-clicker-card {
     background-color: rgba(0,0,0,0.4);
     border: 2px solid var(--border-color);
@@ -97,10 +99,9 @@
     flex-direction: column;
     justify-content: space-between;
     transition: all 0.2s ease-in-out;
-
-    /* These properties allow the cards to shrink and share space equally */
-    flex: 1;
-    min-width: 0; /* Crucial for allowing flex items to shrink below their content size */
+    min-width: 0;
+    position: relative;
+    aspect-ratio: 4 / 5;
 }
 
 .single-clicker-card:hover {
@@ -109,15 +110,40 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
+.delete-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 22px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 5;
+}
+
+.delete-button:hover {
+    background-color: var(--glow-danger);
+    color: #fff;
+    transform: scale(1.1);
+    border-color: var(--glow-danger);
+}
+
 .clicker-header h3 {
     margin: 0 0 10px 0;
     color: var(--glow-primary);
     text-shadow: 0 0 5px rgba(0, 170, 255, 0.5);
-    /* RESPONSIVE FONT SIZE */
     font-size: clamp(0.9rem, 2vw, 1.4rem);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    padding-right: 20px;
 }
 
 .clicker-display {
@@ -134,7 +160,6 @@
     text-shadow: 0 0 10px rgba(241, 250, 140, 0.7);
     margin: 0;
     line-height: 1;
-    /* RESPONSIVE FONT SIZE */
     font-size: clamp(2rem, 8vw, 4rem);
 }
 
@@ -149,7 +174,6 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
     transition: all 0.1s ease;
     outline: none;
-     /* RESPONSIVE FONT SIZE */
     font-size: clamp(0.8rem, 1.5vw, 1.1rem);
 }
 
@@ -165,7 +189,6 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-/* Click Animation */
 .clicked-animation {
     animation: clickPop 0.2s ease-out forwards;
 }

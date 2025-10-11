@@ -13,15 +13,21 @@ class User(BaseModel):
     id: str
     name: str
 
+class Player(BaseModel):
+    id: str
+    nick: str
+
 class BingoCards(BaseModel):
     id: str
     text: str
+    is_selected: bool
+    selected_by: str
+    board_id: str
 
 class BingoBoard(BaseModel):
     id: str
     size: int
     room_code: str
-    bingo_cards: List[str]
 
 class PDFFile(BaseModel):
     id: str
@@ -31,3 +37,7 @@ class PDFFile(BaseModel):
 
     class Config: 
         orm_mode = True # easier compatibility with SQLAlchemy objects for APIs
+
+class RoomOpenRequest(BaseModel):
+    title: str
+    cards: List[str]
