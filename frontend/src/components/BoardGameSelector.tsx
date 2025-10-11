@@ -2,14 +2,21 @@ import { useState } from "react";
 import "./BoardGameSelector.css";
 import TicTacToe from "./TicTacToe";
 import ConnectFour from "./ConnectFour";
+import LiveComments from "./LiveComments";
 
-type Game = 'tictactoe' | 'connectfour';
+type Game = 'tictactoe' | 'connectfour' | 'comments';
 
-const BoardGameSelector = () => {
-  const [activeGame, setActiveGame] = useState<Game>('tictactoe');
+interface BoardGameSelectorProps {
+  userName: string;
+}
+
+const BoardGameSelector = ({ userName }: BoardGameSelectorProps) => {
+  const [activeGame, setActiveGame] = useState<Game>('comments');
 
   const renderActiveGame = () => {
     switch (activeGame) {
+      case 'comments':
+        return <LiveComments userName={userName} />;
       case 'tictactoe':
         return <TicTacToe />;
       case 'connectfour':
@@ -33,6 +40,12 @@ const BoardGameSelector = () => {
           onClick={() => setActiveGame('connectfour')}
         >
           Connect Four
+        </button>
+        <button
+          className={`game-select-button ${activeGame === 'comments' ? 'active' : ''}`}
+          onClick={() => setActiveGame('comments')}
+        >
+          Live Comments
         </button>
       </div>
       <div className="game-display-area">

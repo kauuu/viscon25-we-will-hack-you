@@ -1,10 +1,26 @@
-// src/components/Lobby.tsx
-
 import { useState, useEffect } from "react";
 import type { Room } from "../App";
 import "./Lobby.css";
 import CreateRoomForm from "./CreateRoomForm";
 import type { NewRoomData } from "./CreateRoomForm";
+
+const memeNames = [
+  "SirFartsAlot",
+  "DogeWhisperer",
+  "GrumpyCatFan",
+  "SlipperyNoodle",
+  "CaptainCrunch",
+  "LeeroyJenkins",
+  "OneDoesNotSimply",
+  "CheezburgerCat",
+  "KeyboardCat",
+  "NyanCatRider",
+];
+
+const getRandomName = () => {
+  const randomIndex = Math.floor(Math.random() * memeNames.length);
+  return memeNames[randomIndex];
+};
 
 async function getRooms(): Promise<Room[]> {
   try {
@@ -33,6 +49,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
   const [userName, setUserName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
+  const [placeholderName] = useState(() => getRandomName());
 
   useEffect(() => {
     const fetchAndSetRooms = async () => {
@@ -46,33 +63,22 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
   }, []);
 
   const handleJoin = (room: Room) => {
-    if (!userName.trim()) {
-      setError("Please enter your name before joining a room.");
-      return;
-    }
+    const finalUserName = userName.trim() || getRandomName();
     setError(null);
-    onJoinRoom(room, userName.trim());
+    onJoinRoom(room, finalUserName);
   };
 
-  // --- THIS FUNCTION IS NOW FIXED ---
   const handleCreateRoom = async (data: NewRoomData) => {
-    if (!userName.trim()) {
-      setError("Please enter your name before creating a room.");
-      setCreateModalOpen(false);
-      return;
-    }
+    const finalUserName = userName.trim() || getRandomName();
 
     setCreateModalOpen(false);
     setError(null);
     
-    // 1. Build the URL with query parameters for text data.
-    // This is the correct way to build URLs to avoid encoding issues.
     const params = new URLSearchParams();
     params.append('title', data.courseName);
     params.append('bingo_theme', data.bingoTheme);
     const url = `/api/rooms/open?${params.toString()}`;
 
-    // 2. Prepare the request body ONLY if there is a file.
     let requestBody: FormData | undefined = undefined;
     if (data.lectureFile) {
       requestBody = new FormData();
@@ -80,15 +86,13 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     }
 
     try {
-      // 3. Make the fetch request with the correct URL and optional body.
       const response = await fetch(url, {
         method: "POST",
         headers: { "accept": "application/json" },
-        body: requestBody, // This will be FormData if a file exists, otherwise undefined
+        body: requestBody,
       });
 
       if (!response.ok) {
-        // We can get more detailed error info from the response body if available
         const errorData = await response.json().catch(() => null);
         console.error("Server validation failed:", errorData);
         throw new Error(`Server responded with status: ${response.status}`);
@@ -99,10 +103,10 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       const newRoom: Room = {
         code: responseData.room.code,
         name: responseData.room.title,
-        owner: userName,
+        owner: finalUserName,
       };
 
-      onJoinRoom(newRoom, userName.trim());
+      onJoinRoom(newRoom, finalUserName);
 
     } catch (err) {
       console.error("Failed to create room:", err);
@@ -120,7 +124,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
           <input
             type="text"
             className="lobby-input"
-            placeholder="Enter Your Name..."
+            placeholder={`Enter Your Name (e.g., ${placeholderName})`}
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
           />

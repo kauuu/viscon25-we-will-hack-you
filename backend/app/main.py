@@ -74,6 +74,52 @@ def _create_cards(board_id: str, card_texts: list, db: Session):
 def auth_me(request: Request):
     return extract_user(request)
 
+
+# register Player
+@app.post("/api/register")
+def register(nick: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
+    if not player:
+        player = models.PlayerDB(id=user.id, nick=nick)
+        db.add(player)
+        db.commit()
+        db.refresh(player)
+        return {"message": f"player {nick} registered under id: {user.id}", "player": player.__dict__}
+    else:
+        raise HTTPException(
+                status_code=403, 
+                detail="You can only register once")
+
+@app.get("/api/login")
+def login(request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
+    if not player: 
+        HTTPException(
+                status_code=404, 
+                detail="Player not registered")
+    else:
+        return {
+                "message": f"Player {player.id} logged in.", 
+                "player": player.__dict__};
+
+@app.post("api/rooms/addPlayer")
+def add_player_to_room(
+        room_code: str, 
+        request: Request, 
+        db: Session = Depends(get_db)):
+    # TODO
+    return {"message": f""}
+
+@app.get("api/rooms/getPlayers")
+def get_players_from_room(
+        room_code: str, 
+        request: Request, 
+        db: Session = Depends(get_db)):
+    # TODO
+    return {"message": f""}
+
 # opens a room
 @app.post("/api/rooms/open")
 def open_room(
