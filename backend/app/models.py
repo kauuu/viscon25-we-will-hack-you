@@ -66,4 +66,4 @@ class PDFFileMetaDB(Base):
     file_path = Column(String, nullable=False)
 
     room_code = Column(String, ForeignKey("rooms.code"))
-    room = relationship("RoomDB", back_populates="pdf_files")
+    # room = relationship("RoomDB", back_populates="pdf_files")
