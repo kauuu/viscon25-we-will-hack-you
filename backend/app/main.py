@@ -379,7 +379,7 @@ def add_message_to_room(room_code: str,
     user = extract_user(request)
     id = generate_room_code(20)
     message_str = data.get("message")
-    if not isinstance(message, str):
+    if not isinstance(message_str, str):
         raise HTTPException(status_code=400, detail="Field 'message' must be a string")
     now = datetime.now()
     message = models.MessagesDB(id=id,
