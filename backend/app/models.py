@@ -73,6 +73,6 @@ class MessagesDB(Base):
 
     id = Column(String, primary_key=True)
     room_code = Column(String)
-    player_id = Column(String)
+    player_nick = Column(String)
     message = Column(String)
     time_stamp = Column(DateTime)
