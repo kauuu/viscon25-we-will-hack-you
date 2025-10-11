@@ -132,6 +132,11 @@ def add_player_to_room(
         request: Request, 
         db: Session = Depends(get_db)):
     user = extract_user(request)
+    p_in_r = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).filter(models.PlayerInRoomDB.player_id == user.id).first()
+    if p_in_r is not None:
+        raise HTTPException(
+                status_code=403,
+                detail="Player already joined this room")
     player = get_player(user.id, db)
     if player is None:
         raise HTTPException(
@@ -150,6 +155,35 @@ def add_player_to_room(
             "message": f"Added player {player.id} to room {room.code}", 
             "p_in_r": p_in_r.__dict__}
 
+@app.post("/api/rooms/leave")
+def remove_player_from_room(
+        room_code: str,
+        request: Request,
+        db: Session = Depends(get_db)):
+    user = extract_user(request)
+    p_in_r = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).filter(models.PlayerInRoomDB.player_id == user.id).first()
+    if p_in_r is None:
+        raise HTTPException(
+                status_code=404,
+                detail="player is not part of that room")
+    db.delete(p_in_r)
+    db.commit()
+
+    remaining_players = db.query(models.PlayerInRoomDB).filter(
+        models.PlayerInRoomDB.room_code == room_code
+    ).count()
+
+    if remaining_players == 0:
+        room_to_close = db.query(models.RoomDB).filter(models.RoomDB.code == room_code).first()
+        if room_to_close:
+            room_to_close.is_open = False
+            db.commit()
+            return {"message": f"Player {user.id} left room {room_code}. Room is now empty and has been closed."}
+    
+    return {"message": f"Player {user.id} left room {room_code}"}
+    db.commit()
+
+
 @app.get("/api/rooms/getPlayers")
 def get_players_from_room(
         room_code: str, 
@@ -158,6 +192,7 @@ def get_players_from_room(
     player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
 
     return {"player_list": [r.player_id for r in player_list]}
+
 
 # opens a room
 @app.post("/api/rooms/open")
@@ -219,7 +254,7 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
 # see all open rooms
 @app.get("/api/rooms")
 def list_rooms(db: Session = Depends(get_db)):
-    open_rooms = db.query(models.RoomDB).filter(True).all()
+    open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
 
 ## boards

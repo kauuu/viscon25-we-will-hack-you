@@ -5,7 +5,7 @@
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 15px;
+  gap: 5px;
   align-items: center;
   justify-content: center;
 }
@@ -23,7 +23,6 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   
-  /* --- THE KEY --- */
   width: 100%;
   max-width: 100%;
   max-height: 100%;
@@ -73,7 +72,12 @@
   box-shadow: 0 0 15px var(--piece-color);
 }
 
-.game-status { text-align: center; }
+.game-status {
+  text-align: center;
+  font-size: 1.3rem;   /* ADDED: To make text smaller and consistent */
+  font-weight: 600;     /* ADDED: For style consistency */
+}
+
 .game-status.player-1 { color: var(--glow-primary); text-shadow: 0 0 5px var(--glow-primary); }
 .game-status.player-2 { color: var(--glow-accent); text-shadow: 0 0 5px var(--glow-accent); }
 
