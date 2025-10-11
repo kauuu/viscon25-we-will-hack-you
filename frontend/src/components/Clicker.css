@@ -1,150 +1,163 @@
 /* src/components/Clicker.css */
 
+/* NEW: A main container for the whole feature */
+.clicker-zone-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
+    backdrop-filter: blur(5px);
+    overflow: hidden; /* Important: prevents children from overflowing the rounded corners */
+}
+
 /* Styling for the input bar and button to add new clickers */
 .clicker-add-form {
-    display: flex; /* Horizontal arrangement for input and button */
+    display: flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
-    padding: 20px;
-    background-color: #282c34; /* Match app background */
-    border-bottom: 1px solid #444; /* Subtle separator */
+    padding: 15px;
+    flex-shrink: 0; /* Prevent this form from shrinking */
 }
 
 .clicker-add-form input {
     padding: 10px 15px;
-    border-radius: 6px;
-    border: 1px solid #555;
-    background-color: #3a3f4a;
-    color: #e0e0e0;
-    font-size: 1em;
-    width: 200px; /* Fixed width for input */
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 1rem;
+    width: 250px;
+    transition: all 0.3s ease;
+    outline: none;
 }
 
 .clicker-add-form input:focus {
     border-color: var(--glow-primary);
-    box-shadow: 0 0 5px var(--glow-primary);
-    outline: none;
+    box-shadow: 0 0 10px var(--glow-primary);
 }
 
 .clicker-add-form button {
+    /* Re-using the game-button class for consistency */
+    --btn-glow-color: var(--glow-success);
+    font-family: var(--font-main);
+    background: transparent;
+    color: var(--btn-glow-color);
+    border: 2px solid var(--btn-glow-color);
     padding: 10px 20px;
-    background-color: #50fa7b; /* Green for add button */
-    color: #282c34;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
+    border-radius: 8px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: all 0.3s ease-in-out;
 }
 
 .clicker-add-form button:hover {
-    background-color: #69ff8c;
+    background-color: var(--btn-glow-color);
+    color: var(--bg-dark);
 }
 
-/* Container for all clickers, making them horizontally scrollable */
+.clicker-add-form input:disabled,
+.clicker-add-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* NEW: Styling for the error message */
+.clicker-error {
+    text-align: center;
+    padding: 0 15px 10px;
+    margin: 0;
+    background: none;
+    border: none;
+}
+
+
+/* --- THE MAIN FIX IS HERE --- */
+/* Container for all clickers */
 .clickers-list-container {
-    padding: 15px;
+    flex-grow: 1; /* Allow this container to fill available vertical space */
     display: flex; /* Arrange cards in a row */
-    flex-wrap: nowrap; /* Prevent cards from wrapping */
-    gap: 20px; /* Space between clicker cards */
-    height: calc(100% - 70px); /* Fill remaining vertical space (adjust if input bar height changes) */
-    overflow-x: auto; /* Enable horizontal scrolling */
-    overflow-y: hidden; /* Hide vertical scrollbar */
-    border-top: 1px solid var(--border-color); /* Separator from input */
-    padding-top: 20px;
-    align-items: stretch; /* Make items stretch to fill the container's height */
-
-    /* Scrollbar styling (optional, for aesthetics) */
-    scrollbar-width: thin; /* Firefox */
-    scrollbar-color: var(--glow-primary) #363945; /* Firefox */
+    gap: 15px; /* Space between clicker cards */
+    padding: 15px;
+    min-height: 0; /* Flexbox bug fix for overflow */
+    border-top: 2px solid var(--border-color);
 }
-
-/* Webkit (Chrome, Safari) scrollbar styling */
-.clickers-list-container::-webkit-scrollbar {
-    height: 8px; /* Height of horizontal scrollbar */
-}
-
-.clickers-list-container::-webkit-scrollbar-track {
-    background: #363945; /* Darker track */
-    border-radius: 10px;
-}
-
-.clickers-list-container::-webkit-scrollbar-thumb {
-    background-color: var(--glow-primary); /* Glow primary color for thumb */
-    border-radius: 10px;
-    border: 2px solid #363945; /* Padding around thumb */
-}
-
 
 /* Individual clicker card styling */
 .single-clicker-card {
-    background-color: #363945; /* Slightly lighter than app background */
+    background-color: rgba(0,0,0,0.4);
     border: 2px solid var(--border-color);
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    padding: 20px;
-    min-width: 250px; /* Fixed width for cards, now min-width to allow more flexibility */
-    flex-shrink: 0; /* Prevent cards from shrinking */
+    padding: 15px;
     text-align: center;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: center;
     transition: all 0.2s ease-in-out;
-    height: auto; /* Allow height to be determined by flex container */
-    flex-grow: 1; /* Allow cards to grow if there's extra space, but min-width limits this */
+
+    /* These properties allow the cards to shrink and share space equally */
+    flex: 1;
+    min-width: 0; /* Crucial for allowing flex items to shrink below their content size */
 }
 
 .single-clicker-card:hover {
     border-color: var(--glow-primary);
     transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
 .clicker-header h3 {
-    margin-top: 0;
-    margin-bottom: 15px;
-    color: var(--glow-primary); /* Use primary glow color for name */
-    font-size: 1.6em;
+    margin: 0 0 10px 0;
+    color: var(--glow-primary);
     text-shadow: 0 0 5px rgba(0, 170, 255, 0.5);
+    /* RESPONSIVE FONT SIZE */
+    font-size: clamp(0.9rem, 2vw, 1.4rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .clicker-display {
-    flex-grow: 1; /* Allows display to take up available space */
+    flex-grow: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 80px; /* Ensure consistent height */
-    margin-bottom: 20px;
+    margin-bottom: 15px;
 }
 
 .click-count {
-    font-size: 3.5em;
     font-weight: bold;
-    color: #f1fa8c; /* Yellow for the count */
+    color: #f1fa8c;
     text-shadow: 0 0 10px rgba(241, 250, 140, 0.7);
     margin: 0;
+    line-height: 1;
+    /* RESPONSIVE FONT SIZE */
+    font-size: clamp(2rem, 8vw, 4rem);
 }
 
 .click-button {
-    padding: 12px 25px;
-    font-size: 1.3em;
+    padding: 10px 15px;
     font-weight: bold;
-    color: #282c34;
-    background: linear-gradient(145deg, #6272a4, #44475a); /* Purpleish button */
-    border: none;
+    color: var(--text-primary);
+    background: var(--bg-light);
+    border: 2px solid var(--border-color);
     border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    transition: all 0.1s ease; /* Faster transition for animation */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    transition: all 0.1s ease;
     outline: none;
+     /* RESPONSIVE FONT SIZE */
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
 }
 
 .click-button:hover {
-    background: linear-gradient(145deg, #7b8aff, #5f667d);
+    border-color: var(--glow-secondary);
+    color: var(--glow-secondary);
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
 }
 
 .click-button:active {
@@ -154,22 +167,11 @@
 
 /* Click Animation */
 .clicked-animation {
-    animation: clickPop 0.2s ease-out forwards; /* 'forwards' keeps the end state */
+    animation: clickPop 0.2s ease-out forwards;
 }
 
 @keyframes clickPop {
-    0% {
-        transform: scale(1);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    }
-    50% {
-        transform: scale(1.05);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 20px 5px var(--glow-primary);
-    }
-    100% {
-        transform: scale(1);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    }
-    /*YEEHAW*/
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); box-shadow: 0 0 20px 5px var(--glow-secondary); }
+    100% { transform: scale(1); }
 }
-

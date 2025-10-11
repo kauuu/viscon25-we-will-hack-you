@@ -1,10 +1,9 @@
-// src/components/Clicker.tsx
 import React, { useState, useRef } from 'react';
 import './Clicker.css';
 
 interface ClickerProps {
-    name: string; // New prop: Name of this specific clicker
-    id: string;   // New prop: Unique ID for keys in lists
+    id: string;
+    name: string;
 }
 
 const Clicker: React.FC<ClickerProps> = ({ name, id }) => {
@@ -14,14 +13,11 @@ const Clicker: React.FC<ClickerProps> = ({ name, id }) => {
     const handleButtonClick = () => {
         setCount(prevCount => prevCount + 1);
 
-        // Animation: Add and remove a class for a visual "pop" effect
         const button = clickButtonRef.current;
         if (button) {
-            button.classList.remove('clicked-animation'); // Reset animation
-            // Trigger reflow to restart animation (a common trick)
+            button.classList.remove('clicked-animation');
             void button.offsetWidth;
             button.classList.add('clicked-animation');
-            // Remove the class after the animation duration (e.g., 0.2s)
             setTimeout(() => {
                 button.classList.remove('clicked-animation');
             }, 200);
