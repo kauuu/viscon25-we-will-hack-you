@@ -13,10 +13,6 @@ const getStableEmoji = (name: string) => {
   return avatarEmojis[hash % avatarEmojis.length];
 };
 
-interface Player {
-  nick: string;
-  score: number;
-}
 
 async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number}[]> {
     try {
