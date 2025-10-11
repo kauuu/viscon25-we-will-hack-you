@@ -99,7 +99,6 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       <div className="rooms-section">
         <h2>Join an Existing Lecture</h2>
         <div className="room-list">
-<<<<<<< HEAD
           {rooms.map((room) => (
             <div
               key={room.id}
@@ -108,11 +107,6 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
             >
               <span>{room.name}</span>
               <span>created by: {room.owner}</span>
-=======
-          {staticRooms.map((room) => (
-            <div key={room.code} className="room-item" onClick={() => handleJoin(room)}>
-              <span>{room.name}</span><span> created by: {room.owner}</span>
->>>>>>> mabel
             </div>
           ))}
         </div>
