@@ -8,6 +8,7 @@ import os
 from uuid import uuid4
 from .ai import AIService
 import shutil
+from datetime import datetime
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
@@ -392,5 +393,42 @@ async def generate_cards_from_pdf(file: UploadFile = File(...),  db: Session = D
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred while processing the PDF: {e}")
 
+
+@app.post("/api/post-message")
+def add_message_to_room(room_code: str, 
+                        request: Request, 
+                        data: dict = Body(...),
+                        db: Session = Depends(get_db)):
+    user = extract_user(request)
+    id = generate_room_code(20)
+    message_str = data.get("message")
+    if not isinstance(message_str, str) or message_str == "":
+        raise HTTPException(status_code=400, detail="Field 'message' must be a string")
+    now = datetime.now()
+    player = get_player(user.id, db)
+    if not player:
+        raise HTTPException(status_code=404,
+                            detail="player not found")
+    message = models.MessagesDB(id=id,
+                                room_code=room_code,
+                                player_nick=player.nick,
+                                message=message_str,
+                                time_stamp=now)
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+
+    return {"message": "Succesfully posted message", "message": message.__dict__}
+
+
+
+@app.get("/api/messages/get")
+def get_messages_from_room(room_code: str,
+                           db: Session = Depends(get_db)):
+    messages = db.query(models.MessagesDB).filter(models.MessagesDB.room_code == room_code).all()
+    messages.sort(key=lambda x: x.time_stamp, reverse=True)
+
+
+    return {"messages": [m.__dict__ for m in messages]}
 
 

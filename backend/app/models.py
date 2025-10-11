@@ -67,3 +67,12 @@ class PDFFileMetaDB(Base):
 
     room_code = Column(String, ForeignKey("rooms.code"))
     # room = relationship("RoomDB", back_populates="pdf_files")
+
+class MessagesDB(Base):
+    __tablename__ = "messages"
+
+    id = Column(String, primary_key=True)
+    room_code = Column(String)
+    player_nick = Column(String)
+    message = Column(String)
+    time_stamp = Column(DateTime)
