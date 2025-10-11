@@ -30,6 +30,8 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [apiPhrases, setApiPhrases] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const [ws] = new WebSocket('ws://${window.location.host}/ws');
+
   const generateBoard = (phrases: string[]) => {
     if (phrases.length < 24) return;
     const shuffled = [...phrases].sort(() => 0.5 - Math.random());
@@ -58,6 +60,10 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     };
     loadPhrases();
   }, [roomId]);
+
+  useEffect(() => {
+    var ws = new WebSocket("ws://localhost:8000/ws");
+  } [test])
 
   useEffect(() => {
     if (apiPhrases.length > 0) {

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File, Body
+from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File, Body, WebSocket
 from sqlalchemy.orm import Session
 from PyPDF2 import PdfReader
 from . import models, schemas
@@ -432,3 +432,11 @@ def get_messages_from_room(room_code: str,
     return {"messages": [m.__dict__ for m in messages]}
 
 
+
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
