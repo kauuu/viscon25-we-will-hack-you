@@ -7,6 +7,7 @@ import os
 from uuid import uuid4
 from .ai import AIService
 import shutil
+from datetime import datetime
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
@@ -370,4 +371,20 @@ async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
     return keywords
 
 
+@app.post("/api/post-message")
+def add_message_to_room(room_code: str, 
+                        request: Request, 
+                        data: dict = Body(...),
+                        db: Session = Depends(get_db)):
+    user = extract_user(request)
+    id = generate_room_code(20)
+    message_str = data.get("message")
+    now = datetime.now()
+    message = models.MessagesDB(id=id, 
+                                player_id=user.id,
+                                message=message_str,
+                                time_stamp=now)
+    db.add(message)
+    db.commit()
 
+    return {"message": "Succesfully posted message", "message": message.__dict__}
