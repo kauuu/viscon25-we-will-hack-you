@@ -11,7 +11,8 @@
 
 .left-panel, .right-panel {
   display: grid;
-  overflow: hidden; /* Ensure content inside doesn't overflow grid cells */
+  /* Keep overflow: hidden here for panels themselves, if necessary, but not for the specific clicker manager section */
+  overflow: hidden;
 }
 .left-panel {
   grid-template-rows: auto 1fr;
@@ -61,13 +62,12 @@
   grid-row: 1 / 2; /* Position it in the first row of right-panel */
   display: flex;
   flex-direction: column; /* Stack input bar and clickers list vertically */
-  /* crucial for this section to take its allotted height from right-panel's grid-template-rows */
-  min-height: 0;
+  min-height: 0; /* Important for flex/grid items with overflow */
   background-color: #2d303b; /* A distinct background for the clicker area */
   border-radius: 16px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
   border: 2px solid var(--border-color);
-  overflow: hidden; /* Ensure content respects border-radius, especially for scrollbar */
+  /* REMOVED: overflow: hidden; */ /* <--- THIS WAS THE CULPRIT! */
 }
 
 /* Styles for the "no clickers" message */
@@ -87,5 +87,4 @@
   /* Adjustments for right-panel in mobile view */
   .right-panel { grid-template-rows: 1fr 1fr; } /* Distribute space more evenly */
   .clicker-manager-section { max-height: 50vh; } /* Give it a max height to prevent overflow in smaller screens */
-  /* Remove specific max-height from clickers-list-container for mobile as it now flows horizontally */
 }
