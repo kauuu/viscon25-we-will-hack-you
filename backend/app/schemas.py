@@ -11,15 +11,10 @@ class Room(BaseModel):
 class User(BaseModel):
     id: str
     name: str
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
 
 class Player(BaseModel):
     id: str
     nick: str
-=======
->>>>>>> main
 
 class BingoBoard(BaseModel):
     id: str
@@ -29,9 +24,4 @@ class BingoBoard(BaseModel):
 
 class BingoCards(BaseModel):
     id: str
-<<<<<<< HEAD
     text: str
->>>>>>> Stashed changes
-=======
-    text: str
->>>>>>> main
