@@ -39,5 +39,5 @@ To start all the services, simply run:
 docker compose up --build
 This will build the containers and start the frontend, backend, and proxy. The application will then be available at:
 
-Frontend: http://localhost:8080
-Backend API: http://localhost:8080/api
+Frontend: http://localhost:8088
+Backend API: http://localhost:8088/api
