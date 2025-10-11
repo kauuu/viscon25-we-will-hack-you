@@ -7,8 +7,8 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Request, status
 from pydantic import ValidationError
 
-from ai import AIService
-from models import TodoItem, TodoItemForCreate, User
+from app.ai import AIService
+from app.models import TodoItem, TodoItemForCreate, User
 
 LITELLM_PROXY_API_KEY = getenv("LITELLM_PROXY_API_KEY")
 LITELLM_PROXY_API_BASE = getenv("LITELLM_PROXY_API_BASE")

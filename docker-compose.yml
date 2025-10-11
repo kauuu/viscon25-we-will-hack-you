@@ -5,8 +5,10 @@ services:
       dockerfile: Dockerfile
     environment:
       USE_MOCK_AUTHENTICATION: false # Set to `true` to enable mock authentication
-    expose:
-      - 8000
+      LITELLM_PROXY_API_KEY: sk-iY6T6VZKCwkQhvF191yqBg
+      LITELLM_PROXY_API_BASE: https://llm.hackathon.ethz.ch
+    ports:
+      - 8000:8000
     labels:
       traefik.enable: true
       traefik.http.routers.backend.entrypoints: web
