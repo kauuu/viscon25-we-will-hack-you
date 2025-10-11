@@ -5,13 +5,13 @@
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 15px;
+  gap: 10px; /* MODIFIED: Reduced from 15px to give board more space */
   align-items: center;
   justify-content: center;
 }
 
 .game-status {
-  font-size: 1.5rem;
+  font-size: 1.3rem; /* MODIFIED: Reduced from 1.5rem */
   font-weight: 600;
   color: var(--text-primary);
   text-shadow: 0 0 5px var(--text-secondary);
