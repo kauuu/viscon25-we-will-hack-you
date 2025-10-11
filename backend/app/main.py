@@ -150,37 +150,6 @@ def remove_player_from_room(
                 detail="player is not part of that room")
     db.delete(p_in_r)
     db.commit()
-    return {"message": f"Player {user.id} successfully left room {room_code}", "p_in_r": p_in_r.__dict__}
-
-
-@app.get("/api/rooms/getPlayers")
-def get_players_from_room(
-        room_code: str, 
-        request: Request, 
-        db: Session = Depends(get_db)):
-    player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
-
-    return {"player_list": [r.player_id for r in player_list]}
-
-@app.post("/api/rooms/leave")
-def leave_room(
-        room_code: str,
-        request: Request,
-        db: Session = Depends(get_db)):
-    user = extract_user(request)
-    player_in_room = db.query(models.PlayerInRoomDB).filter(
-        models.PlayerInRoomDB.room_code == room_code,
-        models.PlayerInRoomDB.player_id == user.id
-    ).first()
-
-    if not player_in_room:
-        raise HTTPException(
-            status_code=404,
-            detail="Player not found in this room"
-        )
-    
-    db.delete(player_in_room)
-    db.commit()
 
     remaining_players = db.query(models.PlayerInRoomDB).filter(
         models.PlayerInRoomDB.room_code == room_code
@@ -194,6 +163,18 @@ def leave_room(
             return {"message": f"Player {user.id} left room {room_code}. Room is now empty and has been closed."}
     
     return {"message": f"Player {user.id} left room {room_code}"}
+    db.commit()
+
+
+@app.get("/api/rooms/getPlayers")
+def get_players_from_room(
+        room_code: str, 
+        request: Request, 
+        db: Session = Depends(get_db)):
+    player_list = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.room_code == room_code).all()
+
+    return {"player_list": [r.player_id for r in player_list]}
+
 
 # opens a room
 @app.post("/api/rooms/open")
