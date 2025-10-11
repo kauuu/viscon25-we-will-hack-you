@@ -1,5 +1,6 @@
 from sqlalchemy import Column, String, Boolean, Integer, JSON
 from .database import Base
+import string
 
 class RoomDB(Base):
     __tablename__ = "rooms"
@@ -15,4 +16,4 @@ class BoardDB(Base):
     code = Column(String, primary_key=True, index=True)
     size = Column(Integer)
     room_id = Column(String)
-    bingo_cards = Column(JSON(), default=lambda: []) 
+    bingo_cards = Column(JSON(), default=lambda: list(string.ascii_lowercase)) 

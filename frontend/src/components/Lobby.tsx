@@ -63,7 +63,6 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         "accept": "application/json"
       }
     });
-
     onJoinRoom(newRoom, userName.trim());
   };
 
@@ -89,7 +88,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         <div className="room-list">
           {staticRooms.map((room) => (
             <div key={room.code} className="room-item" onClick={() => handleJoin(room)}>
-              <span>{room.name}</span><span>created by: {room.owner}</span>
+              <span>{room.name}</span><span> created by: {room.owner}</span>
             </div>
           ))}
         </div>
