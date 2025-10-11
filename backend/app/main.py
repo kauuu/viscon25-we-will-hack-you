@@ -392,3 +392,16 @@ def add_message_to_room(room_code: str,
     db.refresh(message)
 
     return {"message": "Succesfully posted message", "message": message.__dict__}
+
+
+
+@app.get("/api/messages/get")
+def get_messages_from_room(room_code: str,
+                           db: Session = Depends(get_db)):
+    messages = db.query(models.MessagesDB).filter(models.MessagesDB.room_code == room_code).all()
+    messages.sort(key=lambda x: x.time_stamp, reverse=True)
+
+
+    return {"messages": [m.__dict__ for m in messages]}
+
+
