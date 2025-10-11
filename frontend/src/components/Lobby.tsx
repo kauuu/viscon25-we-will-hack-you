@@ -101,7 +101,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         <div className="room-list">
           {rooms.map((room) => (
             <div
-              key={room.id}
+              key={room.code}
               className="room-item"
               onClick={() => handleJoin(room)}
             >
