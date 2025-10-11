@@ -14,6 +14,7 @@ function getLobbies() {
         rooms.push({ id: room.code, name: room.title, owner: room.owner_id})
       }
     })
+    return rooms;
 }
 
 // Mock data
