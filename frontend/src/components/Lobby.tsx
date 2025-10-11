@@ -21,9 +21,6 @@ function getLobbies() {
 const staticRooms: Room[] = getLobbies()
 //  { id: 1, name: "CS-101: Intro to Algorithms", owner: "user123" }
 
-function refreshRooms() {
-  staticRooms = getLobbies
-}
 
 interface LobbyProps {
   onJoinRoom: (room: Room, userName: string) => void;
