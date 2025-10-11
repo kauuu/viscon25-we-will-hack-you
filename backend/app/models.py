@@ -12,17 +12,19 @@ class RoomDB(Base):
 
 class BoardDB(Base):
     __tablename__ = "boards"
+    code = Column(String, primary_key=True)
+    round = Column(Integer, default = 0)
+    room_code = Column(String)
+    user_id = Column(String, index=True)
+    card_ids = Column(JSON)
 
-    code = Column(String, primary_key=True, index=True)
-    size = Column(Integer)
-    room_id = Column(String)
 
 class CardDB(Base):
     __tablename__ = "cards"
 
     code = Column(String, primary_key=True, index=True)
     text = Column(String)
-    board_id = Column(String)
+    room_id = Column(String)
     is_selected = Column(Boolean, default=True)
     selected_by = Column(String, default=None)
 

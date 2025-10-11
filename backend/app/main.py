@@ -42,21 +42,15 @@ def extract_user(request: Request) -> schemas.User:
         )
     return schemas.User(id=id, name=name)
 
-def _create_board(room_code: str, db: Session) -> models.BoardDB:
-    board_code = generate_room_code()
-    board = models.BoardDB(code=board_code, size=25, room_id=room_code)
-    db.add(board)
-    # NOTE: We don't call db.commit() here, letting the calling function manage the transaction
-    return board
 
-def _create_cards(board_id: str, card_texts: list, db: Session):
+def _create_cards(room_code: str, card_texts: list, db: Session):
     new_cards = []
     for text in card_texts:
         card_id = generate_room_code()
         card = models.CardDB(
             code=card_id,
             text=text,
-            board_id=board_id
+            room_id=room_code
         )
         db.add(card)
         new_cards.append(card)
@@ -144,9 +138,8 @@ def open_room(
     room = models.RoomDB(code=code, title=title, owner_id=user.id)
     db.add(room)
 
-    # Create board + cards
-    board = _create_board(room_code=code, db=db)
-    created_cards = _create_cards(board_id=board.code, card_texts=cards, db=db)
+    # Create cards
+    created_cards = _create_cards(room_code=code, card_texts=cards, db=db)
 
     # Commit all
     db.commit()
@@ -160,7 +153,6 @@ def open_room(
             "owner_id": room.owner_id,
             "is_open": room.is_open,
         },
-        "board_code": board.code,
         "cards": [c.text for c in created_cards],
     }
 
@@ -185,26 +177,38 @@ def list_rooms(db: Session = Depends(get_db)):
 
 ## boards
 @app.get("/api/board/list_boards")
-def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
+def get_boards(db: Session = Depends(get_db)): # Removed unused 'request'
     
     board = db.query(models.BoardDB)
 
     return {"open_boards": [b.__dict__ for b in board]}
 
+@app.post("/api/board/create_board")
+def create_board(request: Request, data: dict = Body(...), db: Session = Depends(get_db)):
+    user = extract_user(request)
+    # Extract values manually
+    room_code = data.get("room_code")
+    card_ids = data.get("card_ids")
+
+    board_code = generate_room_code()
+    board = models.BoardDB(code=board_code, room_code=room_code, user_id=user.id, card_ids=card_ids)
+    db.add(board)
+    db.commit()
+    return {"message": f"Board {board_code} created for {user.name}"}
 
 
-@app.get("/api/board/retrieve_cards/{room_code}")
-def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
+# cards
+@app.get("/api/cards/retrieve_cards/{room_code}")
+def get_cards(room_code : str, db: Session = Depends(get_db)): 
     card_texts = db.query(models.CardDB.text)\
-        .join(models.BoardDB, models.BoardDB.code == models.CardDB.board_id)\
-        .filter(models.BoardDB.room_id == room_code)\
+        .filter(models.CardDB.room_id == room_code)\
         .all()
     return {
         "phrases": [text[0] for text in card_texts]
     }
 
-@app.get("/api/board/retrieve_all_cards")
-def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'    
+@app.get("/api/cards/retrieve_all_cards")
+def get_all_cards(db: Session = Depends(get_db)):    
     cards = db.query(models.CardDB).all()
     return {"cards": [c.__dict__ for c in cards]}
 
@@ -226,3 +230,4 @@ def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db
         card.is_selected = False
     db.commit()
     return {"message": f"Card {card.code} deselected by {user.id}"}
+

@@ -3,7 +3,7 @@ import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
 const fetchBingoPhrases = async (roomId: string): Promise<string[]> => {
-  const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
+  const response = await fetch(`/api/cards/retrieve_cards/${roomId}`);
   const data = await response.json();
   return data.phrases;
 };

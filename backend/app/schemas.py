@@ -18,8 +18,10 @@ class Player(BaseModel):
 
 class BingoBoard(BaseModel):
     id: str
-    size: int
+    round: int
     room_code: str
+    user_id: str
+    card_ids: List[str]
 
 class BingoCards(BaseModel):
     id: str
