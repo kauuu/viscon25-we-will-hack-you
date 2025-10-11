@@ -23,17 +23,14 @@ const LectureRoom = ({ room, userName, onLeaveRoom }: LectureRoomProps) => {
     
     const handleAddClicker = (e: React.FormEvent) => {
         e.preventDefault();
-
         if (clickers.length >= 4) {
             setError('Maximum of 4 clickers reached.');
             return;
         }
-
         if (!newClickerName.trim()) {
             setError('Please enter a name for the clicker.');
             return;
         }
-
         const newClicker: ClickerInstance = {
             id: String(Date.now()),
             name: newClickerName.trim(),
@@ -46,6 +43,26 @@ const LectureRoom = ({ room, userName, onLeaveRoom }: LectureRoomProps) => {
     const handleDeleteClicker = (idToDelete: string) => {
         setClickers(prevClickers => prevClickers.filter(clicker => clicker.id !== idToDelete));
         setError(null);
+    };
+
+    const handleLeaveRoomClick = async () => {
+        try {
+            const response = await fetch(`/api/rooms/leave?room_code=${room.code}`, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || "Failed to leave the room.");
+            }
+            
+            console.log("Successfully left the room.");
+            onLeaveRoom();
+
+        } catch (err) {
+            console.error("Error leaving room:", err);
+            alert("Could not leave the room. Please try again.");
+        }
     };
 
     return (
@@ -92,11 +109,12 @@ const LectureRoom = ({ room, userName, onLeaveRoom }: LectureRoomProps) => {
                 </div>
 
                 <div className="games-wrapper">
-                    <BoardGameSelector userName={userName} />
+                    {/* Pass the room code down */}
+                    <BoardGameSelector userName={userName} roomCode={room.code} />
                 </div>
             </div>
 
-            <button onClick={onLeaveRoom} className="leave-room-button">
+            <button onClick={handleLeaveRoomClick} className="leave-room-button">
                 Leave Room
             </button>
         </main>
