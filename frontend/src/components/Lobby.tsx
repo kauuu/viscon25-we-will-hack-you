@@ -268,18 +268,20 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       };
 
       const fileData = new FormData();
-      if (data.lectureFile) fileData.append("file", data.lectureFile);
+      if (data.lectureFile) {
+        fileData.append("file", data.lectureFile);
+        // Wait for card generation API
+        const response = await fetch("/api/generate-cards-directly-from-pdf", {
+          method: "POST",
+          body: fileData,
+        });
+        if (!response.ok)
+          throw new Error("Failed to extract keywords from the PDF file.");
 
-      // Wait for card generation API
-      const response = await fetch("/api/generate-cards-directly-from-pdf", {
-        method: "POST",
-        body: fileData,
-      });
-      if (!response.ok)
-        throw new Error("Failed to extract keywords from the PDF file.");
+        const responseJson = await response.json();
+        console.log("API Response:", responseJson);
+      }
 
-      const responseJson = await response.json();
-      console.log("API Response:", responseJson);
       onJoinRoom(newRoom, finalUserName);
       setCreateModalOpen(false);
     } catch (err: any) {
