@@ -13,6 +13,10 @@ const getStableEmoji = (name: string) => {
   return avatarEmojis[hash % avatarEmojis.length];
 };
 
+interface Player {
+  nick: string;
+  score: number;
+}
 
 async function getPlayersInRoom(roomCode: string): Promise<string[]> {
     try {
@@ -34,7 +38,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<Object[]>([]);
+    const [players, setPlayers] = useState<Player[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
