@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import List
 
 class Room(BaseModel):
     code: str
@@ -24,3 +25,11 @@ class BingoBoard(BaseModel):
     room_code: str
     bingo_cards: List[BingoCard]
 
+class PDFFile(BaseModel):
+    id: str
+    filename: str
+    file_path: str
+    room_code: str
+
+    class Config: 
+        orm_mode = True # easier compatibility with SQLAlchemy objects for APIs

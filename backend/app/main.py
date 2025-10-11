@@ -1,14 +1,20 @@
-from fastapi import FastAPI, Depends, HTTPException, Request, status
+from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File
 from sqlalchemy.orm import Session
 from . import models, schemas
 from .database import SessionLocal, engine
 import random, string
+import os
+from uuid import uuid4
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Lecture Rooms API")
 USE_MOCK_AUTHENTICATION = True
+
+# this is used to store the pdfs on the server
+UPLOAD_DIR = "uploaded_pdfs"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # ----------------------
 # Helpers
@@ -71,3 +77,34 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
 def list_rooms(db: Session = Depends(get_db)):
     open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
+
+
+@app.post("/upload-pdf/", response_model=schemas.PDFFile)
+async def upload_pdf(room_code: str, file: UploadFile = File(...),  db: Session = Depends(get_db)):
+    # Ensure the uploaded file is a PDF
+    if file.content_type != "application/pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+
+    # Generate a unique ID and file path
+    file_id = str(uuid4())
+    os.makedirs(os.path.join(UPLOAD_DIR, room_code), exist_ok=True)
+    file_path = os.path.join(UPLOAD_DIR, room_code, f"{file_id}.pdf")
+    
+
+    # Save the file to the server
+    with open(file_path, "wb") as f:
+        f.write(await file.read())
+
+    # Save metadata to the database
+    pdf_file = models.PDFFileMetaDB(
+        id=file_id,
+        filename=file.filename,
+        file_path=file_path,
+        room_code=room_code
+    )
+
+    db.add(pdf_file)
+    db.commit()
+    db.refresh(pdf_file)
+
+    return pdf_file
