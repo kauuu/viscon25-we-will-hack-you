@@ -20,8 +20,13 @@ class BingoBoard(BaseModel):
     id: str
     size: int
     room_code: str
-    bingo_cards: List[str]
 
 class BingoCards(BaseModel):
     id: str
     text: str
+    selected: bool
+    board_id: str
+
+class RoomOpenRequest(BaseModel):
+    title: str
+    cards: List[str]
