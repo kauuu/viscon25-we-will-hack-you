@@ -1,4 +1,6 @@
 from pydantic import BaseModel
+from typing import List
+import string
 
 class Room(BaseModel):
     code: str
@@ -9,3 +11,9 @@ class Room(BaseModel):
 class User(BaseModel):
     id: str
     name: str
+
+class BingoBoard(BaseModel):
+    id: str
+    size: int
+    room_code: str
+    bingo_cards: List[str] = list(string.ascii_lowercase)

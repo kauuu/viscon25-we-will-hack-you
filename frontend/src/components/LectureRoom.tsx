@@ -8,7 +8,7 @@ import "./LectureRoom.css";
 import type { Room } from "../App";
 
 interface LectureRoomProps {
-  room: Room;
+  room: Room; 
   userName: string;
   onLeaveRoom: () => void;
 }
@@ -19,7 +19,7 @@ const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
     <main className="lecture-room-container">
       <div className="left-panel">
         <h1>{room.name}</h1>
-        <BingoBoard />
+        <BingoBoard roomId={room.code} /> 
       </div>
 
       <div className="right-panel">

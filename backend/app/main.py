@@ -41,10 +41,15 @@ def extract_user(request: Request) -> schemas.User:
 # ----------------------
 # Endpoints
 # ----------------------
+
+## rooms 
+
+# gets user
 @app.get("/api/me", response_model=schemas.User)
 def auth_me(request: Request):
     return extract_user(request)
 
+# opens a room
 @app.post("/api/rooms/open")
 def open_room(title: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
@@ -53,8 +58,14 @@ def open_room(title: str, request: Request, db: Session = Depends(get_db)):
     db.add(room)
     db.commit()
     db.refresh(room)
+    board_code = generate_room_code()
+    board = models.BoardDB(code=board_code, size=25, room_id=code)
+    db.add(board)
+    db.commit()
+    db.refresh(board)
     return {"message": f"Room opened by {user.name}", "room": room.__dict__}
 
+# closes a room (not actually implemented yet)
 @app.post("/api/rooms/close/{room_code}")
 def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
@@ -67,7 +78,15 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
     db.commit()
     return {"message": f"Room {room_code} closed by {user.name}"}
 
+# see all open rooms
 @app.get("/api/rooms")
 def list_rooms(db: Session = Depends(get_db)):
     open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
+
+## boards
+@app.get("/api/board/{room_code}")
+def get_cards(room_code: str, request: Request, db: Session = Depends(get_db)):
+    schemas.BingoBoard board = new schemas.BingoBoard()
+    db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    return {"board_cards": f"Cards {board.bingo_cards} in room {board.room_id}"}

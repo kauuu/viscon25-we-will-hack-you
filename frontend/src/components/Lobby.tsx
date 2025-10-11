@@ -12,7 +12,7 @@ async function getRooms() {
     .then((data) => {
       for (const room of data.open_rooms) {
         console.log(JSON.stringify(room))
-        const newRoom: Room = { id: room.code, name: room.title, owner: room.owner_id}
+        const newRoom: Room = { code: room.code, name: room.title, owner: room.owner_id}
         rooms.push(newRoom)
       }
     })
@@ -53,7 +53,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     }
     setError(null);
     const newRoom: Room = {
-      id: Date.now(),
+      code: Date.now(),
       name: newRoomName.trim(),
       owner: userName
     };
@@ -88,7 +88,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         <h2>Join an Existing Lecture</h2>
         <div className="room-list">
           {staticRooms.map((room) => (
-            <div key={room.id} className="room-item" onClick={() => handleJoin(room)}>
+            <div key={room.code} className="room-item" onClick={() => handleJoin(room)}>
               <span>{room.name}</span>
             </div>
           ))}

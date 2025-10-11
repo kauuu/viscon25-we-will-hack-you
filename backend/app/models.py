@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean
+from sqlalchemy import Column, String, Boolean, Integer, JSON
 from .database import Base
 
 class RoomDB(Base):
@@ -8,3 +8,11 @@ class RoomDB(Base):
     title = Column(String)
     is_open = Column(Boolean, default=True)
     owner_id = Column(String)
+
+class BoardDB(Base):
+    __tablename__ = "boards"
+
+    code = Column(String, primary_key=True, index=True)
+    size = Column(Integer)
+    room_id = Column(String)
+    bingo_cards = Column(JSON(), default=lambda: []) 
