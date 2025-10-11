@@ -466,7 +466,7 @@ async def deselect_card(card_code: str, request: Request, db: Session = Depends(
 # WebSocket Endpoint
 # ==============================================================
 
-@app.webhook("/ws/bingo")
+@app.websocket("/ws/bingo")
 async def websocket_endpoint(websocket: WebSocket, room_id: str):
     """Each player joins their room and receives updates when cards are selected/deselected"""
     await manager.connect(room_id, websocket)
