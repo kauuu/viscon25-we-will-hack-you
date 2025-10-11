@@ -65,6 +65,9 @@ def auth_me(request: Request):
 @app.post("/api/register")
 def register(nick: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
+    player = db.query(models.PlayerDB).filter(models.PlayerDB.id == user.id).first()
+    if player.id == user.id:
+        raise HTTPException(status_code=403, detail="You can only register once")
     player = models.PlayerDB(id=user.id, nick=nick)
     db.add(player)
     db.commit()
