@@ -61,9 +61,13 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       method: "POST",
       headers: {
         "accept": "application/json"
-      }
-    });
-    onJoinRoom(newRoom, userName.trim());
+      }})
+      .then((response) => response.json())
+      .then((data) => {
+        newRoom.id = data.room.code
+
+      })
+      .then(() => onJoinRoom(newRoom, userName.trim()))
   };
 
   return (
