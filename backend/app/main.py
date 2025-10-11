@@ -42,22 +42,36 @@ def extract_user(request: Request) -> schemas.User:
         )
     return schemas.User(id=id, name=name)
 
+def _create_board(room_code: str, db: Session) -> models.BoardDB:
+    board_code = generate_room_code()
+    board = models.BoardDB(code=board_code, size=25, room_id=room_code)
+    db.add(board)
+    # NOTE: We don't call db.commit() here, letting the calling function manage the transaction
+    return board
+
 # ----------------------
 # Endpoints
 # ----------------------
+
+## rooms 
+
+# gets user
 @app.get("/api/me", response_model=schemas.User)
 def auth_me(request: Request):
     return extract_user(request)
 
+# opens a room
 @app.post("/api/rooms/open")
 def open_room(title: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     code = generate_room_code()
     room = models.RoomDB(code=code, title=title, owner_id=user.id)
     db.add(room)
+    board = _create_board(room_code=code, db=db) 
+    # Commit the transaction for both room and board
     db.commit()
     db.refresh(room)
-    return {"message": f"Room opened by {user.name}", "room": room.__dict__}
+    return {"message": f"Room opened by {user.name}", "room": room.__dict__, "board_code": board.code}
 
 @app.post("/api/rooms/close/{room_code}")
 def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
@@ -71,7 +85,23 @@ def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
     db.commit()
     return {"message": f"Room {room_code} closed by {user.name}"}
 
+# see all open rooms
 @app.get("/api/rooms")
 def list_rooms(db: Session = Depends(get_db)):
     open_rooms = db.query(models.RoomDB).filter(models.RoomDB.is_open == True).all()
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
+
+## boards
+@app.get("/api/board/list_boards")
+def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
+    
+    board = db.query(models.BoardDB)
+
+    return {"open_boards": [b.__dict__ for b in board]}
+
+@app.get("/api/board/retrieve_cards/{room_code}")
+def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
+    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    return {
+        "phrases": board.bingo_cards
+    }
