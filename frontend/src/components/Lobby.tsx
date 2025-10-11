@@ -1,37 +1,47 @@
-// src/components/Lobby.tsx
-
-import { useState } from "react";
-// --- FIX: Using 'import type' is better for type-only imports ---
-import type { Room } from "../App"; 
+import { useState, useEffect } from "react";
+import type { Room } from "../App";
 import "./Lobby.css";
 
-async function getRooms() {
-  let rooms: Room[] = []
-  await fetch("/api/rooms")
-    .then((response) => response.json())
-    .then((data) => {
-      for (const room of data.open_rooms) {
-        console.log(JSON.stringify(room))
-        const newRoom: Room = { id: room.code, name: room.title, owner: room.owner_id}
-        rooms.push(newRoom)
-      }
-    })
-    return rooms;
+async function getRooms(): Promise<Room[]> {
+  try {
+    const response = await fetch("/api/rooms");
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data.open_rooms.map((room: any) => ({
+      id: room.code,
+      name: room.title,
+      owner: room.owner_id,
+    }));
+  } catch (error) {
+    console.error("Could not fetch rooms:", error);
+    return [];
+  }
 }
-
-// Mock data
-const staticRooms: Room[] = await getRooms()
-//  { id: 1, name: "CS-101: Intro to Algorithms", owner: "user123" }
-
 
 interface LobbyProps {
   onJoinRoom: (room: Room, userName: string) => void;
 }
 
 const Lobby = ({ onJoinRoom }: LobbyProps) => {
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [userName, setUserName] = useState("");
   const [newRoomName, setNewRoomName] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchAndSetRooms = async () => {
+      const fetchedRooms = await getRooms();
+      setRooms(fetchedRooms);
+    };
+
+    fetchAndSetRooms();
+
+    const intervalId = setInterval(fetchAndSetRooms, 3000);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   const handleJoin = (room: Room) => {
     if (!userName.trim()) {
@@ -41,7 +51,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     setError(null);
     onJoinRoom(room, userName.trim());
   };
-  
+
   const handleCreate = () => {
     if (!userName.trim()) {
       setError("Please enter your name before creating a room.");
@@ -55,13 +65,13 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     const newRoom: Room = {
       id: Date.now(),
       name: newRoomName.trim(),
-      owner: userName
+      owner: userName,
     };
     fetch("/api/rooms/open?title=" + newRoomName.trim(), {
       method: "POST",
       headers: {
-        "accept": "application/json"
-      }
+        accept: "application/json",
+      },
     });
 
     onJoinRoom(newRoom, userName.trim());
@@ -81,20 +91,25 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
           onChange={(e) => setUserName(e.target.value)}
         />
       </div>
-      
+
       {error && <p className="error-message">{error}</p>}
 
       <div className="rooms-section">
         <h2>Join an Existing Lecture</h2>
         <div className="room-list">
-          {staticRooms.map((room) => (
-            <div key={room.id} className="room-item" onClick={() => handleJoin(room)}>
-              <span>{room.name}</span><span>created by: {room.owner}</span>
+          {rooms.map((room) => (
+            <div
+              key={room.id}
+              className="room-item"
+              onClick={() => handleJoin(room)}
+            >
+              <span>{room.name}</span>
+              <span>created by: {room.owner}</span>
             </div>
           ))}
         </div>
       </div>
-      
+
       <div className="create-section">
         <h2>Or Create a New One</h2>
         <div className="create-form">

@@ -1,7 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
 :root {
-  /* ... (your color variables remain the same) ... */
   --font-main: 'Poppins', system-ui, Avenir, Helvetica, Arial, sans-serif;
   --bg-dark: #0d0f18;
   --bg-light: #1a1c2c;
@@ -34,7 +33,11 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* --- CRUCIAL CHANGE --- */
-  /* This prevents the entire page from ever scrolling */
   overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  body {
+    overflow: auto;
+  }
 }
