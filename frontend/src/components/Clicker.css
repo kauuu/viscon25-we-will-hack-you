@@ -1,16 +1,81 @@
 /* src/components/Clicker.css */
 
-/* Container for all clickers, making them scrollable */
+/* Styling for the input bar and button to add new clickers */
+.clicker-add-form {
+    display: flex; /* Horizontal arrangement for input and button */
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    background-color: #282c34; /* Match app background */
+    border-bottom: 1px solid #444; /* Subtle separator */
+}
+
+.clicker-add-form input {
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background-color: #3a3f4a;
+    color: #e0e0e0;
+    font-size: 1em;
+    width: 200px; /* Fixed width for input */
+}
+
+.clicker-add-form input:focus {
+    border-color: var(--glow-primary);
+    box-shadow: 0 0 5px var(--glow-primary);
+    outline: none;
+}
+
+.clicker-add-form button {
+    padding: 10px 20px;
+    background-color: #50fa7b; /* Green for add button */
+    color: #282c34;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.clicker-add-form button:hover {
+    background-color: #69ff8c;
+}
+
+/* Container for all clickers, making them horizontally scrollable */
 .clickers-list-container {
     padding: 15px;
-    display: flex; /* Arrange cards in a row, wrapping */
-    flex-wrap: wrap; /* Allow cards to wrap to the next line */
+    display: flex; /* Arrange cards in a row */
+    flex-wrap: nowrap; /* Prevent cards from wrapping */
     gap: 20px; /* Space between clicker cards */
-    max-height: calc(100% - 70px); /* Adjust based on input bar height in LectureRoom.tsx */
-    overflow-y: auto; /* Enable vertical scrolling */
+    height: calc(100% - 70px); /* Fill remaining vertical space (adjust if input bar height changes) */
+    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-y: hidden; /* Hide vertical scrollbar */
     border-top: 1px solid var(--border-color); /* Separator from input */
     padding-top: 20px;
+    align-items: stretch; /* Make items stretch to fill the container's height */
+
+    /* Scrollbar styling (optional, for aesthetics) */
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: var(--glow-primary) #363945; /* Firefox */
 }
+
+/* Webkit (Chrome, Safari) scrollbar styling */
+.clickers-list-container::-webkit-scrollbar {
+    height: 8px; /* Height of horizontal scrollbar */
+}
+
+.clickers-list-container::-webkit-scrollbar-track {
+    background: #363945; /* Darker track */
+    border-radius: 10px;
+}
+
+.clickers-list-container::-webkit-scrollbar-thumb {
+    background-color: var(--glow-primary); /* Glow primary color for thumb */
+    border-radius: 10px;
+    border: 2px solid #363945; /* Padding around thumb */
+}
+
 
 /* Individual clicker card styling */
 .single-clicker-card {
@@ -19,7 +84,7 @@
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     padding: 20px;
-    width: 250px; /* Fixed width for cards, adjust as needed */
+    min-width: 250px; /* Fixed width for cards, now min-width to allow more flexibility */
     flex-shrink: 0; /* Prevent cards from shrinking */
     text-align: center;
     display: flex;
@@ -27,6 +92,8 @@
     justify-content: space-between;
     align-items: center;
     transition: all 0.2s ease-in-out;
+    height: auto; /* Allow height to be determined by flex container */
+    flex-grow: 1; /* Allow cards to grow if there's extra space, but min-width limits this */
 }
 
 .single-clicker-card:hover {
@@ -103,47 +170,4 @@
         transform: scale(1);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
-}
-
-
-/* Styling for the input bar and button to add new clickers */
-.clicker-add-form {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    padding: 20px;
-    background-color: #282c34; /* Match app background */
-    border-bottom: 1px solid #444; /* Subtle separator */
-}
-
-.clicker-add-form input {
-    padding: 10px 15px;
-    border-radius: 6px;
-    border: 1px solid #555;
-    background-color: #3a3f4a;
-    color: #e0e0e0;
-    font-size: 1em;
-    width: 200px; /* Fixed width for input */
-}
-
-.clicker-add-form input:focus {
-    border-color: var(--glow-primary);
-    box-shadow: 0 0 5px var(--glow-primary);
-    outline: none;
-}
-
-.clicker-add-form button {
-    padding: 10px 20px;
-    background-color: #50fa7b; /* Green for add button */
-    color: #282c34;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.clicker-add-form button:hover {
-    background-color: #69ff8c;
 }
