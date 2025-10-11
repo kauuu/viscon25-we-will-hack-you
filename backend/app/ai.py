@@ -2,11 +2,9 @@ from datetime import datetime, timedelta
 
 from litellm import _turn_on_debug, completion
 from pydantic import ValidationError
+from .helpers import * 
 
-from models import TodoItem, TodoItemForCreate
-
-# _turn_on_debug()  # Uncomment for debugging litellm requests
-
+_turn_on_debug()  # Uncomment for debugging litellm requests
 
 class AIService:
     def __init__(self, api_model: str, api_base_url: str, api_key: str):
@@ -14,71 +12,33 @@ class AIService:
         self.api_base_url = api_base_url
         self.api_model = api_model
 
-    def _generate_todo_prompt(self, prompt: str) -> str:
-        today = datetime.now()
-        today_iso = today.isoformat()
-        today_weekday = datetime.now().strftime("%A")
+    def extract_keywords(self, room_code):
+        # Step 1 -> use the room code to retrieve all pdfs in the room
 
-        next_week = today + timedelta(weeks=1)
-        next_monday = today + timedelta(days=(7 - today.weekday()) % 7 or 7)
+        pdfs = get_pdfs_by_room_code(room_code)
+        # Step 2 -> Extract text
 
-        return [
-            {
-                "role": "system",
-                "content": f"You are a personal assistant that converts user input into a concise todo item with description. Today is {today_iso} ({today_weekday}).",
-            },
-            {
-                "role": "user",
-                "content": "I need to clean my room because it's messy today.",
-            },
-            {
-                "role": "assistant",
-                "content": TodoItemForCreate(
-                    title="Clean room",
-                    description="Organize and tidy up living space",
-                    deadline=today,
-                ).model_dump_json(),
-            },
-            {
-                "role": "user",
-                "content": "I have to finish my project report by next week.",
-            },
-            {
-                "role": "assistant",
-                "content": TodoItemForCreate(
-                    title="Finish project report",
-                    description="Complete final report and submit",
-                    deadline=next_week,
-                ).model_dump_json(),
-            },
-            {"role": "user", "content": "Call my mom next Monday"},
-            {
-                "role": "assistant",
-                "content": TodoItemForCreate(
-                    title="Call mom",
-                    description="Phone call with mother",
-                    deadline=next_monday,
-                ).model_dump_json(),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
-        ]
+        content = ""
 
-    def generate_todo(self, prompt: str, retries: int = 3) -> TodoItem:
+        for pdf in pdfs: 
+            content += "\n" + get_content_for_pdf(pdf.file_path)
+    
+
+        # Step 3 -> Use AI
+
+        prompt = f"Extract the main keywords and concepts from the following text and output it as a list of comma seprated values:\n\n{content}"
+
         response = completion(
             model=self.api_model,
             api_key=self.api_key,
             base_url=self.api_base_url,
-            messages=self._generate_todo_prompt(prompt),
-            response_format=TodoItem,
+            messages=[
+                {"role": "system", "content": "You are a helpful assistant that extracts keywords and concepts from text. You only output comma separated keywords"},
+                {"role": "user", "content": prompt}
+            ],
+            response_format={"type": "text"},
+            max_tokens=200,  # Adjust based on your needs
+            temperature=0.5
         )
-
-        try:
-            return TodoItem.model_validate_json(response.choices[0].message.content)
-        except ValidationError as e:
-            if retries > 0:
-                return self.generate_todo(prompt, retries - 1)
-            else:
-                raise ValueError(f"Invalid response from LLM: {e}")
+    
+        return response['choices'][0]['message']['content']

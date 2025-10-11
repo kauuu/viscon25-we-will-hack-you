@@ -1,8 +1,12 @@
-from fastapi import FastAPI, Depends, HTTPException, Request, status, Body
+from fastapi import FastAPI, Depends, HTTPException, Request, status, UploadFile, File, Body
 from sqlalchemy.orm import Session
 from . import models, schemas
 from .database import SessionLocal, engine
 import random, string
+import os
+from uuid import uuid4
+from .ai import AIService
+import shutil
 
 # Initialize DB
 models.Base.metadata.create_all(bind=engine)
@@ -13,6 +17,20 @@ app = FastAPI(
         title="Lecture Rooms API"
         )
 USE_MOCK_AUTHENTICATION = True
+
+# this is used to store the pdfs on the server
+UPLOAD_DIR = "uploaded_pdfs"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# Set up AI Service 
+LITELLM_PROXY_API_KEY = os.getenv("LITELLM_PROXY_API_KEY")
+LITELLM_PROXY_API_BASE = os.getenv("LITELLM_PROXY_API_BASE")
+print("API KEY is ", LITELLM_PROXY_API_KEY)
+ai_service = AIService(
+    "openai/gpt-4o-mini", LITELLM_PROXY_API_BASE, LITELLM_PROXY_API_KEY
+)
+print("KEY: ", ai_service.api_key)
+print("URL: ", ai_service.api_base_url)
 
 # ----------------------
 # Helpers
@@ -282,3 +300,74 @@ def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db
         card.is_selected = False
     db.commit()
     return {"message": f"Card {card.code} deselected by {user.id}"}
+
+
+@app.post("/api/pdfs/upload-pdf/", response_model=schemas.PDFFile)
+async def upload_pdf(room_code: str, file: UploadFile = File(...),  db: Session = Depends(get_db)):
+    # Ensure the uploaded file is a PDF
+    if file.content_type != "application/pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+
+    # Generate a unique ID and file path
+    file_id = str(uuid4())
+    os.makedirs(os.path.join(UPLOAD_DIR, room_code), exist_ok=True)
+    file_path = os.path.join(UPLOAD_DIR, room_code, f"{file_id}.pdf")
+    
+
+    # Save the file to the server
+    with open(file_path, "wb") as f:
+        f.write(await file.read())
+
+    # Save metadata to the database
+    pdf_file = models.PDFFileMetaDB(
+        id=file_id,
+        filename=file.filename,
+        file_path=file_path,
+        room_code=room_code
+    )
+
+    db.add(pdf_file)
+    db.commit()
+    db.refresh(pdf_file)
+
+    return pdf_file
+
+@app.delete("/api/pdfs/clear-room-pdfs/")
+async def clear_room_pdfs(room_code: str, db: Session = Depends(get_db)):
+    # Query all PDFs associated with the room
+    pdfs_to_delete = db.query(models.PDFFileMetaDB).filter(models.PDFFileMetaDB.room_code == room_code).all()
+    
+    # Delete each PDF record
+    for pdf in pdfs_to_delete:
+        db.delete(pdf)
+    
+    # Commit the changes to the database
+    db.commit()
+
+    room_directory_path = os.path.join(UPLOAD_DIR, room_code)
+    # delete all the files from server
+    try:
+        shutil.rmtree(room_directory_path)
+        print(f"Directory '{room_directory_path}' and all its contents have been deleted.")
+    except FileNotFoundError:
+        print(f"Directory '{room_directory_path}' does not exist.")
+    except PermissionError:
+        print(f"Permission denied: Unable to delete '{room_directory_path}'.")
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
+
+@app.get("/api/pdfs/get-room-pdfs/")
+async def get_room_pdfs(room_code: str, db: Session = Depends(get_db)):
+    # Query all PDFs associated with the room
+    pdfs_room = db.query(models.PDFFileMetaDB).filter(models.PDFFileMetaDB.room_code == room_code).all()
+    
+    return pdfs_room
+
+@app.get("/api/generate-keywords/")
+async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
+    keywords = ai_service.extract_keywords(room_code)
+    return keywords
+
+
+
