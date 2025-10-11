@@ -121,11 +121,6 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       return null;
     }
 
-    const requestPayload = {
-        title: data.courseName,
-        cards: themeCards,
-    };
-
     try {
       const response = await fetch(`/api/register?nick=${encodeURIComponent(nameToRegister)}`, {
         method: "POST",
