@@ -470,7 +470,7 @@ async def deselect_card(card_code: str, request: Request, db: Session = Depends(
 class Subscription(BaseModel):
     username: str
     monthly_fee: float
-    start_date: datetime
+    start_date: DateTime
 
 @app.webhooks.post("/ws/bingo/{room_code}")
 def webhook(room_code: str, body: Subscription):
