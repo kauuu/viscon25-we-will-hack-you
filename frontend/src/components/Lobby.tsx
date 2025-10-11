@@ -11,6 +11,7 @@ function getLobbies() {
     .then((response) => response.json())
     .then((data) => {
       for (const room of data.open_rooms) {
+        console.log(JSON.stringify(room))
         rooms.push({ id: room.code, name: room.title, owner: room.owner_id})
       }
     })
