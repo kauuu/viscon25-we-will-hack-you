@@ -54,6 +54,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     const newRoom: Room = {
       id: Date.now(),
       name: newRoomName.trim(),
+      owner: userName
     };
     onJoinRoom(newRoom, userName.trim());
   };
