@@ -466,17 +466,15 @@ async def deselect_card(card_code: str, request: Request, db: Session = Depends(
 # WebSocket Endpoint
 # ==============================================================
 
-@app.websocket("/ws/bingo/{room_id}")
-async def websocket_endpoint(websocket: WebSocket, room_id: str):
-    """Each player joins their room and receives updates when cards are selected/deselected"""
-    await manager.connect(room_id, websocket)
-    try:
-        while True:
-            # Keep connection alive; you can listen for client pings here if needed
-            await websocket.receive_text()
-    except WebSocketDisconnect:
-        manager.disconnect(room_id, websocket)
-    except Exception:
-        manager.disconnect(room_id, websocket)
+class Subscription(BaseModel):
+    username: str
+    monthly_fee: float
+    start_date: datetime
 
+@app.websocket("/ws/bingo/{room_code}")
+def websocket_endpoint(room_code: str, body: Subscription):
+    """
+    When a new user subscribes to your service we'll send you a POST request with this
+    data to the URL that you register for the event `/ws/bingo/room_code` in the dashboard.
+    """
 
