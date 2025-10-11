@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Room } from "../App"; 
 import "./Lobby.css";
 
-async function getLobbies() {
+async function getRooms() {
   let rooms: Room[] = []
   await fetch("/api/rooms")
     .then((response) => response.json())
@@ -20,7 +20,7 @@ async function getLobbies() {
 }
 
 // Mock data
-const staticRooms: Room[] = await getLobbies()
+const staticRooms: Room[] = await getRooms()
 //  { id: 1, name: "CS-101: Intro to Algorithms", owner: "user123" }
 
 
