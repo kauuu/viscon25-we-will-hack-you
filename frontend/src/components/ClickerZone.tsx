@@ -1,4 +1,3 @@
-// src/components/ClickerZone.tsx
 import { useState } from 'react';
 import Clicker from './Clicker';
 import './Clicker.css';
@@ -27,13 +26,18 @@ const ClickerZone = () => {
         }
 
         const newClicker: ClickerItem = {
-            id: Date.now().toString(), // Simple unique ID
+            id: Date.now().toString(),
             name: newName.trim(),
         };
 
         setClickers(prevClickers => [...prevClickers, newClicker]);
-        setNewName(''); // Clear the input field
-        setError(null); // Clear any previous errors
+        setNewName('');
+        setError(null);
+    };
+    
+    const handleDeleteClicker = (idToDelete: string) => {
+        setClickers(prevClickers => prevClickers.filter(clicker => clicker.id !== idToDelete));
+        setError(null);
     };
 
     return (
@@ -52,7 +56,12 @@ const ClickerZone = () => {
 
             <div className="clickers-list-container">
                 {clickers.map(clicker => (
-                    <Clicker key={clicker.id} id={clicker.id} name={clicker.name} />
+                    <Clicker
+                        key={clicker.id}
+                        id={clicker.id}
+                        name={clicker.name}
+                        onDelete={handleDeleteClicker}
+                    />
                 ))}
             </div>
         </div>

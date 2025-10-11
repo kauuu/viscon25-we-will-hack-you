@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Request, status
+from fastapi import FastAPI, Depends, HTTPException, Request, status, Body
 from sqlalchemy.orm import Session
 from . import models, schemas
 from .database import SessionLocal, engine
@@ -52,6 +52,20 @@ def _create_board(room_code: str, db: Session) -> models.BoardDB:
     db.add(board)
     # NOTE: We don't call db.commit() here, letting the calling function manage the transaction
     return board
+
+def _create_cards(board_id: str, card_texts: list, db: Session):
+    new_cards = []
+    for text in card_texts:
+        card_id = generate_room_code()
+        card = models.CardDB(
+            code=card_id,
+            text=text,
+            board_id=board_id
+        )
+        db.add(card)
+        new_cards.append(card)
+    return new_cards
+
 
 # ----------------------
 # Endpoints
@@ -129,16 +143,48 @@ def get_players_from_room(
 
 # opens a room
 @app.post("/api/rooms/open")
-def open_room(title: str, request: Request, db: Session = Depends(get_db)):
+def open_room(
+    request: Request,
+    data: dict = Body(...),
+    db: Session = Depends(get_db)
+):
     user = extract_user(request)
+
+    # Extract values manually
+    title = data.get("title")
+    cards = data.get("cards")
+
+    # Validate
+    if not isinstance(title, str):
+        raise HTTPException(status_code=400, detail="Field 'title' must be a string")
+    if not isinstance(cards, list) or not all(isinstance(c, str) for c in cards):
+        raise HTTPException(status_code=400, detail="Field 'cards' must be a list of strings")
+
+    # Create room
     code = generate_room_code()
     room = models.RoomDB(code=code, title=title, owner_id=user.id)
     db.add(room)
-    board = _create_board(room_code=code, db=db) 
-    # Commit the transaction for both room and board
+
+    # Create board + cards
+    board = _create_board(room_code=code, db=db)
+    created_cards = _create_cards(board_id=board.code, card_texts=cards, db=db)
+
+    # Commit all
     db.commit()
     db.refresh(room)
-    return {"message": f"Room opened by {user.name}", "room": room.__dict__, "board_code": board.code}
+
+    return {
+        "message": f"Room opened by {user.name}",
+        "room": {
+            "code": room.code,
+            "title": room.title,
+            "owner_id": room.owner_id,
+            "is_open": room.is_open,
+        },
+        "board_code": board.code,
+        "cards": [c.text for c in created_cards],
+    }
+
 
 @app.post("/api/rooms/close/{room_code}")
 def close_room(room_code: str, request: Request, db: Session = Depends(get_db)):
@@ -166,9 +212,38 @@ def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 
     return {"open_boards": [b.__dict__ for b in board]}
 
+
+
 @app.get("/api/board/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
-    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    card_texts = db.query(models.CardDB.text)\
+        .join(models.BoardDB, models.BoardDB.code == models.CardDB.board_id)\
+        .filter(models.BoardDB.room_id == room_code)\
+        .all()
     return {
-        "phrases": board.bingo_cards
+        "phrases": [text[0] for text in card_texts]
     }
+
+@app.get("/api/board/retrieve_all_cards")
+def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'    
+    cards = db.query(models.CardDB).all()
+    return {"cards": [c.__dict__ for c in cards]}
+
+@app.post("/api/cards/select/{card_code}")
+def select_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == None:
+        card.is_selected = True
+        card.selected_by = user.id
+    db.commit()
+    return {"message": f"Card {card.code} selected by {user.id}"}
+
+@app.post("/api/cards/deselect/{card_code}")
+def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == user.id:
+        card.is_selected = False
+    db.commit()
+    return {"message": f"Card {card.code} deselected by {user.id}"}
