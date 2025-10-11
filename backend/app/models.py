@@ -55,3 +55,9 @@ class PlayerDB(Base):
     id = Column(String, primary_key=True, index=True)
     nick = Column(String)
 
+class PlayerInRoom(Base):
+    __tablename__ = "player_in_room"
+    
+    room_id = Column(String, primary_key=True, index=True)
+    player_id = Column(String, primary_key=True)
+

@@ -75,6 +75,22 @@ def register(nick: str, request: Request, db: Session = Depends(get_db)):
     else:
         raise HTTPException(status_code=403, detail="You can only register once")
 
+@app.post("api/rooms/addPlayer")
+def add_player_to_room(
+        room_code: str, 
+        request: Request, 
+        db: Session = Depends(get_db)):
+    # TODO
+    return {"message": f""}
+
+@app.get("api/rooms/getPlayers")
+def get_players_from_room(
+        room_code: str, 
+        request: Request, 
+        db: Session = Depends(get_db)):
+    # TODO
+    return {"message": f""}
+
 # opens a room
 @app.post("/api/rooms/open")
 def open_room(title: str, request: Request, db: Session = Depends(get_db)):
