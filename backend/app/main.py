@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Request, status, Body
 from sqlalchemy.orm import Session
+from typing import List, Optional, Dict, Any, Annotated
 from . import models, schemas
 from .database import SessionLocal, engine
 import random, string
@@ -55,6 +56,14 @@ def _create_cards(room_code: str, card_texts: list, db: Session):
         db.add(card)
         new_cards.append(card)
     return new_cards
+
+
+def _create_board(user_id: str, room_code: str, card_ids: list, db: Session):
+    board_code = generate_room_code()
+    board = models.BoardDB(code=board_code, room_code=room_code, user_id=user_id, card_ids=card_ids)
+    db.add(board)
+    db.commit()
+    return {"board": board}
 
 
 # ----------------------
@@ -176,35 +185,40 @@ def list_rooms(db: Session = Depends(get_db)):
     return {"open_rooms": [r.__dict__ for r in open_rooms]}
 
 ## boards
-@app.get("/api/board/list_boards")
-def get_boards(db: Session = Depends(get_db)): # Removed unused 'request'
+@app.get("/api/board/list_all_boards")
+def get_all_boards(db: Session = Depends(get_db)): # Removed unused 'request'
     
     board = db.query(models.BoardDB)
 
-    return {"open_boards": [b.__dict__ for b in board]}
+    return {"boards": [b.__dict__ for b in board]}
 
-@app.post("/api/board/create_board")
-def create_board(request: Request, data: dict = Body(...), db: Session = Depends(get_db)):
+
+@app.get("/api/board/retrieve_board/{room_code}")
+def get_room_board(room_code : str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
-    # Extract values manually
-    room_code = data.get("room_code")
-    card_ids = data.get("card_ids")
-
-    board_code = generate_room_code()
-    board = models.BoardDB(code=board_code, room_code=room_code, user_id=user.id, card_ids=card_ids)
-    db.add(board)
-    db.commit()
-    return {"message": f"Board {board_code} created for {user.name}"}
+    board = db.query(models.BoardDB)\
+        .filter(
+    (models.BoardDB.room_code == room_code) & 
+    (models.BoardDB.user_id == user.id))\
+        .first()
+    if board == None:
+        # here is where we should be assigning cards 
+        board = _create_board(user_id=user.id, room_code = room_code, card_ids = ["ajknjs","jdnjdsk"], db=db)["board"]
+    cards =  db.query(models.CardDB).filter(models.CardDB.code.in_(board.card_ids)).all()
+    return { 
+        "cards" : [c.__dict__ for c in cards]
+    }
 
 
 # cards
 @app.get("/api/cards/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): 
-    card_texts = db.query(models.CardDB.text)\
+    card_texts = db.query(models.CardDB)\
         .filter(models.CardDB.room_id == room_code)\
         .all()
     return {
-        "phrases": [text[0] for text in card_texts]
+        "phrases": [text.text for text in card_texts],
+        "ids": [text.code for text in card_texts]
     }
 
 @app.get("/api/cards/retrieve_all_cards")
