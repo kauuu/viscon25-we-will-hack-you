@@ -62,8 +62,8 @@ def auth_me(request: Request):
 
 
 # register Player
-@app.post(nick: str, "/api/register", response_model=schemas.Player)
-def register(request: Request):
+@app.post("/api/register", response_model=schemas.Player)
+def register(nick: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     player = db.PlayerDB(id=user.id, nick=nick)
     db.add(player)
