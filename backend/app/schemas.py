@@ -24,7 +24,8 @@ class BingoBoard(BaseModel):
 class BingoCards(BaseModel):
     id: str
     text: str
-    selected: bool
+    is_selected: bool
+    selected_by: str
     board_id: str
 
 class RoomOpenRequest(BaseModel):

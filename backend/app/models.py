@@ -23,7 +23,9 @@ class CardDB(Base):
     code = Column(String, primary_key=True, index=True)
     text = Column(String)
     board_id = Column(String)
-    selected = Column(Boolean, default=True)
+    is_selected = Column(Boolean, default=True)
+    selected_by = Column(String, default=None)
+
 
 class PlayerDB(Base):
     __tablename__ = "player"

@@ -145,6 +145,8 @@ def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 
     return {"open_boards": [b.__dict__ for b in board]}
 
+
+
 @app.get("/api/board/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
     card_texts = db.query(models.CardDB.text)\
@@ -152,5 +154,29 @@ def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 
         .filter(models.BoardDB.room_id == room_code)\
         .all()
     return {
-        "phrases": card_texts
+        "phrases": [text[0] for text in card_texts]
     }
+
+@app.get("/api/board/retrieve_all_cards")
+def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'    
+    cards = db.query(models.CardDB).all()
+    return {"cards": [c.__dict__ for c in cards]}
+
+@app.post("/api/cards/select/{card_code}")
+def select_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == None:
+        card.is_selected = True
+        card.selected_by = user.id
+    db.commit()
+    return {"message": f"Card {card.code} selected by {user.id}"}
+
+@app.post("/api/cards/deselect/{card_code}")
+def deselect_card(card_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
+    if card.selected_by == user.id:
+        card.is_selected = False
+    db.commit()
+    return {"message": f"Card {card.code} deselected by {user.id}"}
