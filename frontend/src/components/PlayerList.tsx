@@ -18,7 +18,7 @@ interface Player {
   score: number;
 }
 
-async function getPlayersInRoom(roomCode: string): Promise<{nick: String, score: Number}[]> {
+async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number}[]> {
     try {
         let playerList = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
@@ -26,7 +26,7 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: String, score:
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
-        data.player_list.forEach((player: {nick: string, score: Number}) => function() {
+        data.player_list.forEach((player: {nick: string, score: number}) => function() {
           var new_player = Object.create({})
           new_player.nick = player.nick
           new_player.score = player.score
@@ -45,7 +45,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<{nick: String, score: Number}[]>([]);
+    const [players, setPlayers] = useState<{nick: string, score: number}[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
