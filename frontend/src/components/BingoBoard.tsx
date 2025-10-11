@@ -63,7 +63,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
 
   useEffect(() => {
     var ws = new WebSocket("ws://localhost:8000/ws");
-  } [test])
+  })
 
   useEffect(() => {
     if (apiPhrases.length > 0) {
