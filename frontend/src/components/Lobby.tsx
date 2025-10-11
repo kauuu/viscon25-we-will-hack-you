@@ -55,7 +55,13 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       name: newRoomName.trim(),
       owner: userName
     };
-    fetch("/api/rooms/open?title=" + newRoomName.trim())
+    fetch("/api/rooms/open?title=" + newRoomName.trim(), {
+      method: "POST",
+      headers: {
+        "accept": "application/json"
+      }
+    });
+
     onJoinRoom(newRoom, userName.trim());
   };
 
