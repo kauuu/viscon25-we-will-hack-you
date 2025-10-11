@@ -12,6 +12,10 @@ class User(BaseModel):
     id: str
     name: str
 
+class Player(BaseModel):
+    id: str
+    nick: str
+
 class BingoBoard(BaseModel):
     id: str
     size: int

@@ -47,4 +47,11 @@ class BoardDB(Base):
   "\"Win-win situation\"",
   "You hear a baby or child",
   "Someone has a technical issue"
-]) 
+])
+
+class PlayerDB(Base):
+    __tablename__ = "player"
+
+    id = Column(String, primary_key=True, index=True)
+    nick = Column(String)
+
