@@ -7,7 +7,7 @@ import LectureRoom from "./components/LectureRoom";
 
 // Define a type for our Room object
 export type Room = {
-  code: number;
+  code: string;
   name: string;
   owner: string;
 };

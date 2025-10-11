@@ -53,7 +53,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     }
     setError(null);
     const newRoom: Room = {
-      code: Date.now(),
+      code: "ssfd",
       name: newRoomName.trim(),
       owner: userName
     };

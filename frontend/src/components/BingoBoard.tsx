@@ -5,7 +5,7 @@ import "./BingoBoard.css";
 
 // --- MOCK API FUNCTION ---
 // Replace the entire body of this function with your actual 'fetch' call.
-const fetchBingoPhrases = async (roomId: number): Promise<string[]> => {
+const fetchBingoPhrases = async (roomId: string): Promise<string[]> => {
   const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
   const data = await response.json();
   return data.phrases; 
@@ -29,7 +29,7 @@ type BingoCell = {
 
 // **NEW:** Define props interface
 interface BingoBoardProps {
-  roomId: number;
+  roomId: string;
 }
 
 // --- COMPONENT ---
