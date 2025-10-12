@@ -110,7 +110,7 @@ const LectureRoom = ({ room, userName, onLeaveRoom }: LectureRoomProps) => {
 
                 <div className="games-wrapper">
                     {/* Pass the room code down */}
-                    <BoardGameSelector userName={userName} roomCode={room.code} />
+                    <BoardGameSelector roomCode={room.code} />
                 </div>
             </div>
 

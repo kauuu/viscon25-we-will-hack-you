@@ -8,11 +8,10 @@ import PlayerList from "./PlayerList"; // Import the new component
 type Game = 'tictactoe' | 'connectfour' | 'comments' | 'playerlist'; // Add 'playerlist'
 
 interface BoardGameSelectorProps {
-  userName: string;
   roomCode: string; // Add roomCode to props
 }
 
-const BoardGameSelector = ({ userName, roomCode }: BoardGameSelectorProps) => {
+const BoardGameSelector = ({ roomCode }: BoardGameSelectorProps) => {
   const [activeGame, setActiveGame] = useState<Game>('comments');
 
   const renderActiveGame = () => {
