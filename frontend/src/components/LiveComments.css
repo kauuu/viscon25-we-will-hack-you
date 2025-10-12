@@ -19,7 +19,7 @@
     flex-direction: column;
     gap: 12px;
     max-height: 50vh;
-    min-height: 50px;
+    min-height: 10vh;
 }
 
 .message-item {
