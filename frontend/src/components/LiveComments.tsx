@@ -81,7 +81,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
     useEffect(() => {
         scrollToBottom();
-    }, [comments]);
+    }, [setComments]);
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
