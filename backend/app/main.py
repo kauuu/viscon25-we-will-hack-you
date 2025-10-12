@@ -457,3 +457,26 @@ def retrieve_selected_cells(room_code: str, request: Request, db: Session = Depe
     # Format the response list as array of card codes
     card_codes = [card.code for card in selected_cards]
     return {"selectedCardIds": card_codes}
+
+@app.post("/api/board/claim_bingo/{room_code}")
+def claim_bingo(room_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    # Mark the game as ended for the room
+    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    if not board:
+        raise HTTPException(status_code=404, detail="Room not found")
+
+    if board.is_active == True:
+        # Update board/game status (example; adjust based on your schema)
+        board.is_active = False  # or some flag to mark game ended
+        board.winner_id = user.id
+        board.winner_name = user.name
+
+        players = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.player_id == user.id).all()
+        for player in players:
+            player.score += 1000  # or your desired points
+        db.commit()
+
+        db.commit()
+        return {"message": f"User {user.id} claimed BINGO and and won the game!"}
+    return {"message": f"User {user.id} claimed BINGO and but someone already won the game"}

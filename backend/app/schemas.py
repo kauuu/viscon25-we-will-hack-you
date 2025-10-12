@@ -28,6 +28,9 @@ class BingoBoard(BaseModel):
     id: str
     size: int
     room_code: str
+    winner_id: str
+    winner_name: str
+    is_active: bool
 
 class PDFFile(BaseModel):
     id: str

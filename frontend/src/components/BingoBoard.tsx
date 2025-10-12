@@ -121,8 +121,18 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     // Optionally send selection update to backend here using newCells[index].id
   };
 
-  const handleClaimBingo = () => {
+  const handleClaimBingo = async () => {
     setIsBingoClaimed(true);
+  try {
+    const response = await fetch(`/api/board/claim_bingo/${roomId}`, {
+      method: "POST",
+    });
+    const data = await response.json();
+    console.log(data.message);
+    // Optionally show confirmation or disable further interaction
+  } catch (error) {
+    console.error("Failed to claim bingo", error);
+  }
   };
 
   const handleNewGameClick = () => {
