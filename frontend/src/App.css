@@ -6,7 +6,7 @@
   --border-color: #555;
   --glow-primary: #00aaff; /* A vibrant blue glow */
   --glow-danger: #ff6b6b; /* Red for the leave button */
-  --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Your preferred font */
+  --font-main: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; /* Your preferred font */
 }
 
 /* Basic reset and application of global variables */
@@ -28,13 +28,29 @@ body {
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  box-sizing: border-box;
 }
 
+/* Tablet and smaller screens */
 @media (max-width: 1024px) {
   .app-container {
     min-height: 100vh;
     height: auto;
     align-items: flex-start;
     padding: 1rem;
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 0.5rem;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 480px) {
+  .app-container {
+    padding: 0.25rem;
   }
 }
