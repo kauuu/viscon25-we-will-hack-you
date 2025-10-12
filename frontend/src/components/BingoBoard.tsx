@@ -2,8 +2,14 @@ import { useState, useEffect } from "react";
 import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
+var fetchedphrases
+var newData
+
+
 const fetchBingoPhrases = async (roomId: string): Promise<{text: string, selected: boolean}[]> => {
   const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
+  newData = !(fetchedphrases == response) 
+  fetchedphrases = response
   const data = await response.json();
   return data.phrases.map((card: any) => ({text: card.text, selected: card.is_selected}))
 };
@@ -31,6 +37,9 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const generateBoard = (phrases: {text: string, selected: boolean}[]) => {
+    if (!newData) {
+      return
+    }
     if (phrases.length < 24) return;
     const shuffled = [...phrases].sort(() => 0.5 - Math.random());
     const selectedPhrases = shuffled.slice(0, 24);
