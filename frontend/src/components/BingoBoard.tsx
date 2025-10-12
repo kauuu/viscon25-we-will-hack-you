@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
-var fetchedphrases: any
+var fetchedphrases: any = {}
 var newData = false
 
 
