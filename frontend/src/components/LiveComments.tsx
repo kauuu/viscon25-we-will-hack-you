@@ -22,6 +22,7 @@ const fetchMessages = async (roomId: string): Promise<Comment[]> => {
 const postMessage = async (roomId: string, message: string): Promise<Comment> => {
   const response = await fetch("/api/post-message?room_code=" + roomId, {
     method: "POST",
+    headers: { "Content-Type": "application/json", "accept": "application/json" },
     body: JSON.stringify({message: message})
   });
   if (!response.ok) {
