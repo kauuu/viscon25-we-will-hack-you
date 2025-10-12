@@ -36,25 +36,13 @@ const BoardGameSelector = ({ roomCode }: BoardGameSelectorProps) => {
           className={`game-select-button ${activeGame === 'comments' ? 'active' : ''}`}
           onClick={() => setActiveGame('comments')}
         >
-          Live Comments
+          Chat
         </button>
         <button
           className={`game-select-button ${activeGame === 'playerlist' ? 'active' : ''}`}
           onClick={() => setActiveGame('playerlist')}
         >
-          Player List
-        </button>
-        <button
-          className={`game-select-button ${activeGame === 'tictactoe' ? 'active' : ''}`}
-          onClick={() => setActiveGame('tictactoe')}
-        >
-          Tic-Tac-Toe
-        </button>
-        <button
-          className={`game-select-button ${activeGame === 'connectfour' ? 'active' : ''}`}
-          onClick={() => setActiveGame('connectfour')}
-        >
-          Connect Four
+          Scoreboard
         </button>
       </div>
       <div className="game-display-area">

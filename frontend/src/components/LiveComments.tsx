@@ -71,6 +71,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
           var newComments: Comment[] = await fetchMessages(roomId)
           if (comments !== newComments) {
             setComments(newComments)
+            scrollToBottom()
           }
         }
 
@@ -78,10 +79,6 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
         return () => clearInterval(intervalId)
     })
-
-    useEffect(() => {
-        scrollToBottom();
-    }, [setComments]);
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
