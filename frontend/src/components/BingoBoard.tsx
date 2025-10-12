@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
-var fetchedphrases
-var newData
+var fetchedphrases: any
+var newData = false
 
 
 const fetchBingoPhrases = async (roomId: string): Promise<{text: string, selected: boolean}[]> => {
