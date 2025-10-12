@@ -14,9 +14,9 @@ const getStableEmoji = (name: string) => {
 };
 
 
-async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number}[]> {
+async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number, place: number}[]> {
     try {
-        let playerList: {nick: string, score: number}[] = []
+        let playerList: {nick: string, score: number, place: number}[] = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
@@ -32,6 +32,9 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score:
           if (a.score < b.score) return 1;
           return 0;
         });
+        for (let i = 0; i < playerList.length; i++) {
+          playerList[i].place = i + 1
+        }
         return playerList || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
@@ -45,7 +48,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<{nick: string, score: number}[]>([]);
+    const [players, setPlayers] = useState<{nick: string, score: number, place: number}[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -73,7 +76,7 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
             {players.length > 0 ? (
                 players.map(player => (
                     <div key={player.nick} className="player-item">
-                        <span className="player-place">{players.findIndex(player)}</span>
+                        <span className="player-place">{player.place}</span>
                         <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
                         <span className="player-name">{player.nick}</span>
                     </div>
