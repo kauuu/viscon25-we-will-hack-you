@@ -48,11 +48,10 @@ interface Comment {
 }
 
 interface LiveCommentsProps {
-    userName: string;
     roomId: string;
 }
 
-const LiveComments = ({ userName, roomId }: LiveCommentsProps) => {
+const LiveComments = ({ roomId }: LiveCommentsProps) => {
     const [comments, setComments] = useState<Comment[]>([]);
     const [currentMessage, setCurrentMessage] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);

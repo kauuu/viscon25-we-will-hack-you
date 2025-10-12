@@ -18,7 +18,7 @@ const BoardGameSelector = ({ userName, roomCode }: BoardGameSelectorProps) => {
   const renderActiveGame = () => {
     switch (activeGame) {
       case 'comments':
-        return <LiveComments userName={userName} />;
+        return <LiveComments roomId={roomCode} />;
       case 'playerlist': // Add the new case
         return <PlayerList roomCode={roomCode} />;
       case 'tictactoe':
