@@ -59,8 +59,9 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", container: "nearest" });
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: 'nearest', inline: 'start'  });
     };
+
 
     useEffect(() => {
         const newCommentsList = async () => {
