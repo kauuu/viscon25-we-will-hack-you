@@ -149,7 +149,9 @@ def add_player_to_room(
         raise HTTPException(
                 status_code=404,
                 detail="Room doesn't exist")
-    p_in_r = models.PlayerInRoomDB(room_code=room.code, player_id=player.id)
+    p_in_r = models.PlayerInRoomDB(room_code=room.code, 
+                                   player_id=player.id, 
+                                   score=0)
     db.add(p_in_r)
     db.commit()
     db.refresh(p_in_r)
