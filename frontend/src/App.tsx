@@ -14,16 +14,13 @@ export type Room = {
 
 const App = () => {
   const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
-  const [userName, setUserName] = useState<string>("");
 
   const handleJoinRoom = (room: Room, name: string) => {
-    setUserName(name);
     setCurrentRoom(room);
   };
 
   const handleLeaveRoom = () => {
     setCurrentRoom(null);
-    setUserName(""); // It's good practice to clear the name on leave
   };
 
   return (
