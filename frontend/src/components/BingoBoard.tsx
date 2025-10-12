@@ -27,7 +27,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [isBingo, setIsBingo] = useState(false);
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
-  const [apiPhrases, setApiPhrases] = useState<string[]>([]);
+  const [apiPhrases, setApiPhrases] = useState<{text: string, selected: boolean}[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const generateBoard = (phrases: {text: string, selected: boolean}[]) => {
