@@ -160,6 +160,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const [isRegistered, setIsRegistered] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAIGenerating, setIsAIGenerating] = useState(false);
   const [placeholderName] = useState(() => getRandomName());
 
   // Check login status
@@ -248,6 +249,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
     try {
       const fileData = new FormData();
       if (data.lectureFile && data.bingoTheme == "AI") {
+        setIsAIGenerating(true);
         fileData.append("file", data.lectureFile);
         // Wait for card generation API
         const response = await fetch("/api/generate-cards-directly-from-pdf", {
@@ -264,6 +266,8 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         themeCards = extractedWords
           .sort(() => Math.random() - 0.5) // Shuffle the array
           .slice(0, 24); // Take the first 24 items
+
+        setIsAIGenerating(false);
       }
 
       const createResponse = await fetch("/api/rooms/open", {
@@ -295,6 +299,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       setError("Could not create the room. The server might be down.");
     } finally {
       setIsLoading(false);
+      setIsAIGenerating(false);
     }
   };
 
@@ -357,6 +362,7 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
           onCreate={handleCreateRoom}
           onClose={() => setCreateModalOpen(false)}
           isLoading={isLoading}
+          isAIGenerating={isAIGenerating}
         />
       )}
     </>
