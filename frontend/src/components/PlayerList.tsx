@@ -24,7 +24,7 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score:
         const data = await response.json();
         playerList = data.player_list.map((player: any) => ({
           nick: player.player_name,
-          score: player.score
+          score: player.player_score
         }));
         playerList.sort(function(a, b) {
           // Compare the 2 dates
