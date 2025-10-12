@@ -37,6 +37,15 @@
     color: var(--text-primary);
 }
 
+.player-score {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.gap {
+    flex-grow: 1;
+}
+
 /* Scrollbar styling */
 .player-list-container::-webkit-scrollbar {
     width: 8px;
