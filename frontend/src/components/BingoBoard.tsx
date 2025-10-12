@@ -178,7 +178,6 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
 
   const handleNewGameClick = async () => {
     setIsLoading(true);
-    setCells([]);
 
     try {
       const resetResponse = await fetch(`/api/board/reset_cards/${roomId}`, {
@@ -190,6 +189,8 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
       }
 
       const cards = await fetchBingoCards(roomId);
+
+      setCells([]);
       setIsBingoClaimed(false);
       setIsBingo(false);
       setWonByUser(false);
