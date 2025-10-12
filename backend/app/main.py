@@ -282,7 +282,7 @@ def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 
                          "is_selected": card.is_selected,
                          "selected_by_you": True
                          } \
-                        for card in card_texts]
+                        for card in cards]
     }
 
 @app.get("/api/board/retrieve_all_cards")
