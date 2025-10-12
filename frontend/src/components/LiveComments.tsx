@@ -59,7 +59,10 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        messagesEndRef.current.scrollTop = messagesEndRef.scrollHeight
+        var scrollyDiv = document.getElementById("chat-container")
+        if (scrollyDiv !== null) {
+          scrollyDiv.scrollTop = scrollyDiv?.scrollHeight
+        }
     };
 
 
@@ -89,7 +92,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
     return (
         <div className="comments-container">
-            <div className="messages-list">
+            <div id="chat-container" className="messages-list">
                 {comments.map(comment => (
                     <div key={comment.id} className="message-item">
                         <span className="message-author">{comment.userName}:</span>
