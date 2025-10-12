@@ -151,6 +151,7 @@
 
 .winner-text {
   font-size: clamp(2rem, 10vw, 6rem);
+  text-align: center;
   font-weight: 700;
   color: #fff;
   animation: flicker 1.5s infinite alternate;
