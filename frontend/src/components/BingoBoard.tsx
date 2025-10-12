@@ -37,7 +37,6 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
   const [isWonByUser, setWonByUser] = useState(false);
   const [winnerName, setWinnerName] = useState<string | null>(null);
-  const [winnerId, setWinnerId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const generateBoard = (cards: BingoCell[]) => {
@@ -91,7 +90,6 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
           const statusResponse = await fetch(`/api/board/retrieve_bingo_status/${roomId}`);
           const statusData = await statusResponse.json();
           setIsBingoClaimed(!statusData.is_active);
-          setWinnerId(statusData.winner_id);
           setWinnerName(statusData.winner_name);
         }
       } catch (err) {
