@@ -113,7 +113,7 @@ const CreateRoomForm: React.FC<CreateRoomFormProps> = ({
               <option value="Funny">Funny</option>
               <option value="AI">AI</option>
               <option value="Education">Education</option>
-              <option value="Random">Random</option>
+              <option value="Technical Jargon">Technical Jargon</option>
             </select>
           </div>
 

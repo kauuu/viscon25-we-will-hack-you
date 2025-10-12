@@ -491,7 +491,17 @@ def retrieve_bingo_status(room_code: str, db: Session = Depends(get_db)):
             "winner_name": board.winner_name}
 
 @app.post("/api/board/reset_cards/{room_id}")
-def reset_cards(room_id: str, db: Session = Depends(get_db)):
+def reset_cards(room_id: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+
+    # Find the room
+    room = db.query(models.RoomDB).filter(models.RoomDB.code == room_id).first()
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    
+    if room.owner_id != user.id:
+        raise HTTPException(status_code=403, detail="Only the room owner can start a new game")
+    
     # Find the board using the provided room code
     board = db.query(models.BoardDB).filter(models.BoardDB.code == room_id).first()
     if not board:
