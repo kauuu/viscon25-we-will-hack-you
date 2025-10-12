@@ -473,8 +473,11 @@ def claim_bingo(room_code: str, request: Request, db: Session = Depends(get_db))
     board.winner_id = user.id
     board.winner_name = user.name  # adjust as per your user model
 
-    # Award points logic here...
-
+    # i'm not sure about how many results we will get
+    players = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.player_id == user.id).all()
+    for player in players:
+        player.score += 1000
+        
     db.commit()
     return {"message": f"User {user.id} claimed BINGO and won the game!"}
 
@@ -490,7 +493,7 @@ def retrieve_bingo_status(room_code: str, db: Session = Depends(get_db)):
 @app.post("/api/board/reset_cards/{room_id}")
 def reset_cards(room_id: str, db: Session = Depends(get_db)):
     # Find the board using the provided room code
-    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_id).first()
+    board = db.query(models.BoardDB).filter(models.BoardDB.code == room_id).first()
     if not board:
         raise HTTPException(status_code=404, detail=f"Board with code '{room_id}' not found")
 
