@@ -229,7 +229,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
                 {isWonByUser ? (
                   <div className="bingo-text">BINGO!</div>
                 ) : (
-                  <div className="bingo-text">{winnerName ?? "Someone"} won the game!</div>
+                  <div className="winner-text">{winnerName ?? "Someone"} won the game!</div>
                 )}
               </div>
             )}
