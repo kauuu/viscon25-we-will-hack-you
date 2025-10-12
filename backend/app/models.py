@@ -39,7 +39,7 @@ class CardDB(Base):
     code = Column(String, primary_key=True, index=True)
     text = Column(String)
     board_id = Column(String)
-    is_selected = Column(Boolean, default=True)
+    is_selected = Column(Boolean, default=False)
     selected_by = Column(String, default=None)
 
 

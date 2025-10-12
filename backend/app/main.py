@@ -289,10 +289,15 @@ def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 def select_card(card_code: str, request: Request, db: Session = Depends(get_db)):
     user = extract_user(request)
     card = db.query(models.CardDB).filter(models.CardDB.code == card_code).first()
-    if card.selected_by == None:
+    if card and card.selected_by is None:
         card.is_selected = True
         card.selected_by = user.id
-    db.commit()
+        # i'm not sure about how many results we will get
+        players = db.query(models.PlayerInRoomDB).filter(models.PlayerInRoomDB.player_id == user.id).all()
+        for player in players:
+            player.score += 100
+        db.commit()
+
     return {"message": f"Card {card.code} selected by {user.id}"}
 
 @app.post("/api/cards/deselect/{card_code}")
