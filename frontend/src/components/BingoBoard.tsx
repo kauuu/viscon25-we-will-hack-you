@@ -163,14 +163,31 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   
   
 
-  const handleNewGameClick = () => {
-    // Assume cards are fetched fresh on reload
-    setCells([]);
+  const handleNewGameClick = async () => {
     setIsLoading(true);
-    fetchBingoCards(roomId).then((cards) => {
+    setCells([]);
+  
+    try {
+      const resetResponse = await fetch(`/api/board/reset_cards/${roomId}`, {
+        method: "POST",
+      });
+  
+      if (!resetResponse.ok) {
+        throw new Error(`Failed to reset cards: ${resetResponse.status}`);
+      }
+
+      const cards = await fetchBingoCards(roomId);
+      setIsBingoClaimed(false);
+      setIsBingo(false);
+      setWonByUser(false);
+      setWinnerName(null),
       generateBoard(cards);
+    } catch (err) {
+      console.error("Failed to start a new game", err);
+      alert("Failed to start a new game. Please try again.");
+    } finally {
       setIsLoading(false);
-    });
+    }
   };
 
   if (isLoading) {

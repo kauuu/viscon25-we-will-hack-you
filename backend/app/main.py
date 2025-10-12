@@ -486,3 +486,29 @@ def retrieve_bingo_status(room_code: str, db: Session = Depends(get_db)):
     return {"is_active": board.is_active,
             "winner_id": board.winner_id,
             "winner_name": board.winner_name}
+
+@app.post("/api/board/reset_cards/{room_id}")
+def reset_cards(room_id: str, db: Session = Depends(get_db)):
+    # Find the board using the provided room code
+    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_id).first()
+    if not board:
+        raise HTTPException(status_code=404, detail=f"Board with code '{room_id}' not found")
+
+    # Get all cards linked to this board
+    cards = db.query(models.CardDB).filter(models.CardDB.board_id == board.code).all()
+    if not cards:
+        raise HTTPException(status_code=404, detail=f"No cards found for board '{room_id}'")
+
+    # Reset card selection state
+    for card in cards:
+        card.is_selected = False
+        card.selected_by = None
+
+    # Reactivate board if it was marked inactive (new game resets it)
+    board.is_active = True
+    board.winner_id = None
+    board.winner_name = None
+
+    db.commit()
+
+    return {"message": f"All cards for board '{room_id}' have been reset successfully."}
