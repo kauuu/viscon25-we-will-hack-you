@@ -35,6 +35,9 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [isBingo, setIsBingo] = useState(false);
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
+  const [isWonByUser, setWonByUser] = useState(false);
+  const [winnerName, setWinnerName] = useState<string | null>(null);
+  const [winnerId, setWinnerId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const generateBoard = (cards: BingoCell[]) => {
@@ -51,6 +54,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     setCells(boardCells);
     setIsBingo(false);
     setIsBingoClaimed(false);
+    setWonByUser(false);
   };
 
   useEffect(() => {
@@ -84,6 +88,11 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
                 : { ...cell, selected: data.selectedCardIds.includes(cell.id) }
             )
           );
+          const statusResponse = await fetch(`/api/board/retrieve_bingo_status/${roomId}`);
+          const statusData = await statusResponse.json();
+          setIsBingoClaimed(!statusData.is_active);
+          setWinnerId(statusData.winner_id);
+          setWinnerName(statusData.winner_name);
         }
       } catch (err) {
         // Optionally handle error
@@ -122,18 +131,39 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   };
 
   const handleClaimBingo = async () => {
-    setIsBingoClaimed(true);
-  try {
-    const response = await fetch(`/api/board/claim_bingo/${roomId}`, {
-      method: "POST",
-    });
-    const data = await response.json();
-    console.log(data.message);
-    // Optionally show confirmation or disable further interaction
-  } catch (error) {
-    console.error("Failed to claim bingo", error);
-  }
+    if (!isBingoClaimed) {
+      try {
+        const response = await fetch(`/api/board/claim_bingo/${roomId}`, {
+          method: "POST",
+        });
+  
+        if (!response.ok) {
+          // If server returns error status
+          throw new Error(`Server error ${response.status}`);
+        }
+  
+        const data = await response.json();
+        console.log(data.message);
+  
+        if (data.message.includes("already claimed")) {
+          // Game already won by another player
+          alert(`Bingo already claimed by another player`);
+        }
+
+        else {
+          setWonByUser(true)
+        }
+  
+        // Update local state to mark as claimed regardless to disable further claims and update UI
+        setIsBingoClaimed(true);
+      } catch (error) {
+        console.error("Failed to claim bingo", error);
+        alert("Failed to claim bingo, please try again.");
+      }
+    }
   };
+  
+  
 
   const handleNewGameClick = () => {
     // Assume cards are fetched fresh on reload
@@ -171,7 +201,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
               </div>
             ))}
 
-            {isBingo && !isBingoClaimed && (
+            {isBingo && !isBingoClaimed &&  (
               <div className="bingo-overlay claim-overlay">
                 <button className="claim-bingo-button" onClick={handleClaimBingo}>
                   BINGO!
@@ -181,9 +211,14 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
 
             {isBingoClaimed && (
               <div className="bingo-overlay">
-                <div className="bingo-text">BINGO!</div>
+                {isWonByUser ? (
+                  <div className="bingo-text">BINGO!</div>
+                ) : (
+                  <div className="bingo-text">{winnerName ?? "Someone"} won the game!</div>
+                )}
               </div>
             )}
+
           </div>
         </div>
 
