@@ -4,12 +4,12 @@ import "./BingoBoard.css";
 
 
 
-const fetchBingoPhrases = async (roomId: string): Promise<{text: string, selected: boolean, code: string}[]> => {
+const fetchBingoPhrases = async (roomId: string): Promise<{text: string, is_selected: boolean, code: string}[]> => {
   const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
   const data = await response.json();
   return data.phrases.map((card: any) => ({
     text: card.text, 
-    selected: card.is_selected, 
+    is_selected: card.is_is_selected, 
     code: card.code
   }))
 };
@@ -22,7 +22,7 @@ const winningCombinations = [
 
 type BingoCell = {
   text: string;
-  selected: boolean;
+  is_selected: boolean;
   code: string;
 };
 
@@ -36,21 +36,21 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
   const [apiPhrases, setApiPhrases] = useState<{
     text: string, 
-    selected: boolean, 
+    is_selected: boolean, 
     code: string
   }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const generateBoard = (phrases: {text: string, selected: boolean}[]) => {
+  const generateBoard = (phrases: {text: string, is_selected: boolean}[]) => {
     if (phrases.length < 24) return;
     //const shuffled = [...phrases].sort(() => 0.5 - Math.random());
-    const selectedPhrases = phrases.slice(0, 24);
-    const newCells: BingoCell[] = selectedPhrases.map((phrase: any) => ({
+    const is_selectedPhrases = phrases.slice(0, 24);
+    const newCells: BingoCell[] = is_selectedPhrases.map((phrase: any) => ({
       text: phrase.text,
-      selected: phrase.selected,
+      is_selected: phrase.is_selected,
       code: phrase.code
     }));
-    newCells.splice(12, 0, { text: "FREE", selected: true, code: "FREE" });
+    newCells.splice(12, 0, { text: "FREE", is_selected: true, code: "FREE" });
     setCells(newCells);
     setIsBingo(false);
     setIsBingoClaimed(false);
@@ -65,7 +65,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
         fetchedphrases = phrases
         var newCells: BingoCell[] = cells
         for (var i = 0; i < newCells.length; i++) {
-          newCells[i].selected = phrases[i].selected
+          newCells[i].is_selected = phrases[i].is_selected
         }
 
 
@@ -104,7 +104,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     if (cells.length === 0 || isBingo) return;
     const checkForBingo = () => {
       for (const combination of winningCombinations) {
-        const isWin = combination.every((index) => cells[index].selected);
+        const isWin = combination.every((index) => cells[index].is_selected);
         if (isWin) {
           setIsBingo(true);
           return;
@@ -117,7 +117,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const handleCellClick = (index: number) => {
     if (isBingo || index === 12) return;
     const newCells = [...cells];
-    newCells[index].selected = !newCells[index].selected;
+    newCells[index].is_selected = !newCells[index].is_selected;
     setCells(newCells);
   };
   
@@ -146,7 +146,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
             {cells.map((cell, index) => (
               <div
                 key={index}
-                className={`bingo-cell ${cell.selected ? "selected" : ""} ${
+                className={`bingo-cell ${cell.is_selected ? "is_selected" : ""} ${
                   index === 12 ? "free-space" : ""
                 }`}
                 onClick={() => handleCellClick(index)}
