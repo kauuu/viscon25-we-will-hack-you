@@ -273,13 +273,12 @@ def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 
 @app.get("/api/board/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
-    card_texts = db.query(models.CardDB.text)\
+    cards = db.query(models.CardDB)\
         .join(models.BoardDB, models.BoardDB.code == models.CardDB.board_id)\
         .filter(models.BoardDB.room_id == room_code)\
         .all()
-    return {
-        "phrases": [text[0] for text in card_texts]
-    }
+    result = [{"id": card.code, "text": card.text} for card in cards]
+    return {"cards": result}
 
 @app.get("/api/board/retrieve_all_cards")
 def get_all_cards(db: Session = Depends(get_db)): # Removed unused 'request'    
@@ -433,4 +432,23 @@ def get_messages_from_room(room_code: str,
 
     return {"messages": [m.__dict__ for m in messages]}
 
+@app.get("/api/board/retrieve_selected_cells/{room_code}")
+def retrieve_selected_cells(room_code: str, request: Request, db: Session = Depends(get_db)):
+    user = extract_user(request)
+    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_code).first()
+    if not board:
+        return []
 
+    # Query selected cards on that board by the user
+    selected_cards = (
+        db.query(models.CardDB)
+        .filter(
+            models.CardDB.board_id == board.code,
+            models.CardDB.is_selected == True
+        )
+        .all()
+    )
+
+    # Format the response list as array of card codes
+    card_codes = [card.code for card in selected_cards]
+    return {"selectedIndices": card_codes}

@@ -2,19 +2,9 @@ import { useState, useEffect } from "react";
 import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
-const fetchBingoPhrases = async (roomId: string): Promise<string[]> => {
-  const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
-  const data = await response.json();
-  return data.phrases;
-};
-
-const winningCombinations = [
-  [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
-  [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
-  [0, 6, 12, 18, 24], [4, 8, 12, 16, 20],
-];
-
+// Updated bingo card type to include id
 type BingoCell = {
+  id: string;
   text: string;
   selected: boolean;
 };
@@ -23,47 +13,85 @@ interface BingoBoardProps {
   roomId: string;
 }
 
+// Updated fetch to expect cards with id and text, not just phrases
+const fetchBingoCards = async (roomId: string): Promise<BingoCell[]> => {
+  const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
+  const data = await response.json();
+  // data.cards expected format: { id: string, text: string }[]
+  return data.cards.map((card: { id: string; text: string }) => ({
+    id: card.id,
+    text: card.text,
+    selected: false,
+  }));
+};
+
+const winningCombinations = [
+  [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+  [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+  [0, 6, 12, 18, 24], [4, 8, 12, 16, 20],
+];
+
 const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [isBingo, setIsBingo] = useState(false);
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
-  const [apiPhrases, setApiPhrases] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const generateBoard = (phrases: string[]) => {
-    if (phrases.length < 24) return;
-    const shuffled = [...phrases].sort(() => 0.5 - Math.random());
-    const selectedPhrases = shuffled.slice(0, 24);
-    const newCells: BingoCell[] = selectedPhrases.map((text) => ({
+  const generateBoard = (cards: BingoCell[]) => {
+    if (cards.length < 24) return;
+    const shuffled = [...cards].sort(() => 0.5 - Math.random());
+    const selectedCards = shuffled.slice(0, 24);
+    const boardCells = selectedCards.map(({ id, text }) => ({
+      id,
       text,
       selected: false,
     }));
-    newCells.splice(12, 0, { text: "FREE", selected: true });
-    setCells(newCells);
+    // Add free space cell with fixed id "free-space"
+    boardCells.splice(12, 0, { id: "free-space", text: "FREE", selected: true });
+    setCells(boardCells);
     setIsBingo(false);
     setIsBingoClaimed(false);
   };
 
   useEffect(() => {
-    const loadPhrases = async () => {
+    const loadCards = async () => {
       setIsLoading(true);
       try {
-        const phrases = await fetchBingoPhrases(roomId);
-        setApiPhrases(phrases);
+        const cards = await fetchBingoCards(roomId);
+        generateBoard(cards);
       } catch (e) {
-        console.error("Failed to load bingo phrases", e);
+        console.error("Failed to load bingo cards", e);
       } finally {
         setIsLoading(false);
       }
     };
-    loadPhrases();
+    loadCards();
   }, [roomId]);
 
+  // Polling effect fetching selected card IDs every 0.1s
   useEffect(() => {
-    if (apiPhrases.length > 0) {
-      generateBoard(apiPhrases);
-    }
-  }, [apiPhrases]);
+    if (cells.length === 0 || !roomId || isBingo) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/board/retrieve_selected_cells/${roomId}`);
+        const data = await response.json(); // Expect { selectedCardIds: string[] }
+        if (Array.isArray(data.selectedCardIds)) {
+          setCells((prevCells) =>
+            prevCells.map((cell) =>
+              cell.id === "free-space"
+                ? cell // keep free space selected
+                : { ...cell, selected: data.selectedCardIds.includes(cell.id) }
+            )
+          );
+        }
+      } catch (err) {
+        // Optionally handle error
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [cells.length, roomId, isBingo]);
 
   useEffect(() => {
     if (cells.length === 0 || isBingo) return;
@@ -80,26 +108,33 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   }, [cells, isBingo]);
 
   const handleCellClick = (index: number) => {
-    if (isBingo || index === 12) return;
+    if (isBingo || cells[index].id === "free-space") return;
     const newCells = [...cells];
     newCells[index].selected = !newCells[index].selected;
     setCells(newCells);
+    // Optionally send selection update to backend here using newCells[index].id
   };
-  
+
   const handleClaimBingo = () => {
     setIsBingoClaimed(true);
   };
 
   const handleNewGameClick = () => {
-    generateBoard(apiPhrases);
+    // Assume cards are fetched fresh on reload
+    setCells([]);
+    setIsLoading(true);
+    fetchBingoCards(roomId).then((cards) => {
+      generateBoard(cards);
+      setIsLoading(false);
+    });
   };
 
   if (isLoading) {
-    return <div className="loading-message">Loading Bingo phrases...</div>;
+    return <div className="loading-message">Loading Bingo cards...</div>;
   }
 
-  if (apiPhrases.length < 24) {
-    return <div className="error-message">Error: Not enough phrases loaded to play.</div>;
+  if (cells.length < 25) {
+    return <div className="error-message">Error: Not enough cards loaded to play.</div>;
   }
 
   return (
@@ -110,9 +145,9 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
           <div className="bingo-board">
             {cells.map((cell, index) => (
               <div
-                key={index}
+                key={cell.id}
                 className={`bingo-cell ${cell.selected ? "selected" : ""} ${
-                  index === 12 ? "free-space" : ""
+                  cell.id === "free-space" ? "free-space" : ""
                 }`}
                 onClick={() => handleCellClick(index)}
               >
@@ -127,7 +162,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
                 </button>
               </div>
             )}
-            
+
             {isBingoClaimed && (
               <div className="bingo-overlay">
                 <div className="bingo-text">BINGO!</div>
