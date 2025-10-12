@@ -29,12 +29,13 @@ const postMessage = async (roomId: string, message: string): Promise<Comment> =>
     throw new Error(`Response status: ${response.status}`);
   }
   const data = await response.json()
-  return data.messages.map( (message: any) => ({
-    id: message.id,
-    userName: message.player_nick,
-    message: message.message,
-    time_stamp: message.time_stamp
-  }))
+  const newMessage: Comment = {
+    id: data.message.id,
+    userName: data.message.player_nick,
+    message: data.message.message,
+    time_stamp: data.message.time_stamp
+  }
+  return newMessage
 }
 
 
