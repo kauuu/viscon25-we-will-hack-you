@@ -43,7 +43,7 @@ const BoardGameSelector = ({ userName, roomCode }: BoardGameSelectorProps) => {
           className={`game-select-button ${activeGame === 'playerlist' ? 'active' : ''}`}
           onClick={() => setActiveGame('playerlist')}
         >
-          Player List
+          Scoreboard
         </button>
         <button
           className={`game-select-button ${activeGame === 'tictactoe' ? 'active' : ''}`}
