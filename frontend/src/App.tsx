@@ -15,7 +15,7 @@ export type Room = {
 const App = () => {
   const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
 
-  const handleJoinRoom = (room: Room, name: string) => {
+  const handleJoinRoom = (room: Room) => {
     setCurrentRoom(room);
   };
 
