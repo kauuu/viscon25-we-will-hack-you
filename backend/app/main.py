@@ -278,7 +278,7 @@ def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 
         .filter(models.BoardDB.room_id == room_code)\
         .all()
     return {
-            "phrases": [{"text": card.text
+            "phrases": [{"text": card.text,
                          "is_selected": card.is_selected,
                          "selected_by_you": True
                          } \
