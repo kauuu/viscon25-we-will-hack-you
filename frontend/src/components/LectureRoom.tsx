@@ -72,6 +72,11 @@ const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
             </div>
 
             <div className="right-panel">
+                <div className="games-wrapper">
+                    {/* Pass the room code down */}
+                    <BoardGameSelector roomCode={room.code} />
+                </div>
+
                 <div className="clicker-zone-container">
                     <form className="clicker-add-form" onSubmit={handleAddClicker}>
                         <input
@@ -105,11 +110,6 @@ const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
                             </div>
                         )}
                     </div>
-                </div>
-
-                <div className="games-wrapper">
-                    {/* Pass the room code down */}
-                    <BoardGameSelector roomCode={room.code} />
                 </div>
             </div>
 
