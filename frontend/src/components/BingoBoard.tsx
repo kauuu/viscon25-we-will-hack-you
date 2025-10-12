@@ -177,7 +177,10 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
       }
 
       const cards = await fetchBingoCards(roomId);
-  
+      setIsBingoClaimed(false);
+      setIsBingo(false);
+      setWonByUser(false);
+      setWinnerName(null),
       generateBoard(cards);
     } catch (err) {
       console.error("Failed to start a new game", err);
