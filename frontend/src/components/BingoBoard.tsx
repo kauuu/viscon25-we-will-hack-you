@@ -2,16 +2,16 @@ import { useState, useEffect } from "react";
 import Confetti from "react-confetti";
 import "./BingoBoard.css";
 
-var fetchedphrases: any = {}
-var newData = false
 
 
-const fetchBingoPhrases = async (roomId: string): Promise<{text: string, selected: boolean}[]> => {
+const fetchBingoPhrases = async (roomId: string): Promise<{text: string, selected: boolean, code: string}[]> => {
   const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
-  newData = !(fetchedphrases == response) 
-  fetchedphrases = response
   const data = await response.json();
-  return data.phrases.map((card: any) => ({text: card.text, selected: card.is_selected}))
+  return data.phrases.map((card: any) => ({
+    text: card.text, 
+    selected: card.is_selected, 
+    code: card.code
+  }))
 };
 
 const winningCombinations = [
@@ -23,6 +23,7 @@ const winningCombinations = [
 type BingoCell = {
   text: string;
   selected: boolean;
+  code: string;
 };
 
 interface BingoBoardProps {
@@ -33,25 +34,47 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [isBingo, setIsBingo] = useState(false);
   const [isBingoClaimed, setIsBingoClaimed] = useState(false);
-  const [apiPhrases, setApiPhrases] = useState<{text: string, selected: boolean}[]>([]);
+  const [apiPhrases, setApiPhrases] = useState<{
+    text: string, 
+    selected: boolean, 
+    code: string
+  }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const generateBoard = (phrases: {text: string, selected: boolean}[]) => {
-    if (!newData) {
-      return
-    }
     if (phrases.length < 24) return;
-    const shuffled = [...phrases].sort(() => 0.5 - Math.random());
-    const selectedPhrases = shuffled.slice(0, 24);
+    //const shuffled = [...phrases].sort(() => 0.5 - Math.random());
+    const selectedPhrases = phrases.slice(0, 24);
     const newCells: BingoCell[] = selectedPhrases.map((phrase: any) => ({
       text: phrase.text,
       selected: phrase.selected,
+      code: phrase.code
     }));
     newCells.splice(12, 0, { text: "FREE", selected: true });
     setCells(newCells);
     setIsBingo(false);
     setIsBingoClaimed(false);
   };
+
+  var fetchedphrases: any = {}
+
+  useEffect(() => {
+  const updateBoard = () => {
+      var phrases: any = fetchBingoPhrases(roomId)
+      if (phrases !== fetchedphrases) {
+        fetchedphrases = phrases
+        var newCells: BingoCell[] = cells
+        for (var i = 0; i < newCells.length; i++) {
+          newCells[i].selected = phrases[i].selected
+        }
+
+
+      }
+    };
+    const intervalId = setInterval(updateBoard, 100)
+
+    return () => clearInterval(intervalId)
+  }
 
   useEffect(() => {
     const loadPhrases = async () => {
@@ -67,22 +90,12 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     };
     loadPhrases();
 
-    // Set up an interval to poll for changes in checked ever 100ms
-    const intervalId = setInterval(loadPhrases, 100);
-
-    // Cleanup function to clear the interval when the component unmounts
-    return () => clearInterval(intervalId);
-
   }, [roomId]);
 
   useEffect(() => {
 
     if (apiPhrases.length > 0) {
       generateBoard(apiPhrases);
-      
-      const intervalId = setInterval(generateBoard, 100)
-
-      return () => clearInterval(intervalId)
     }
 
   }, [apiPhrases]);

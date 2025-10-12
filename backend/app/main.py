@@ -280,7 +280,8 @@ def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 
     return {
             "phrases": [{"text": card.text,
                          "is_selected": card.is_selected,
-                         "selected_by_you": True
+                         "selected_by_you": True,
+                         "code": card.code
                          } \
                         for card in cards]
     }
