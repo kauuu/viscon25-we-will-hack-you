@@ -68,7 +68,10 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
     useEffect(() => {
         const newCommentsList = async () => {
-          setComments(await fetchMessages(roomId))
+          var newComments: Comment[] = await fetchMessages(roomId)
+          if (comments !== newComments) {
+            setComments(newComments)
+          }
         }
 
         const intervalId = setInterval(newCommentsList, 250)
