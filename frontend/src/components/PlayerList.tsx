@@ -26,6 +26,12 @@ async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score:
           nick: player.player_name,
           score: player.score
         }));
+        playerList.sort(function(a, b) {
+          // Compare the 2 dates
+          if (a.score > b.score) return -1;
+          if (a.score < b.score) return 1;
+          return 0;
+        });
         return playerList || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
@@ -67,6 +73,7 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
             {players.length > 0 ? (
                 players.map(player => (
                     <div key={player.nick} className="player-item">
+                        <span className="player-place">{players.findIndex(player)}</span>
                         <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
                         <span className="player-name">{player.nick}</span>
                     </div>

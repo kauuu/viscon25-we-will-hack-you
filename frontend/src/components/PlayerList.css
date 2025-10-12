@@ -32,6 +32,11 @@
     color: var(--text-primary);
 }
 
+.player-place {
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
 /* Scrollbar styling */
 .player-list-container::-webkit-scrollbar {
     width: 8px;
