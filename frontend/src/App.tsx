@@ -31,7 +31,7 @@ const App = () => {
       {!currentRoom ? (
         <Lobby onJoinRoom={handleJoinRoom} />
       ) : (
-        <LectureRoom room={currentRoom} userName={userName} onLeaveRoom={handleLeaveRoom} />
+        <LectureRoom room={currentRoom} onLeaveRoom={handleLeaveRoom} />
       )}
     </div>
   );

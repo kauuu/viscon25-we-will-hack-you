@@ -12,11 +12,10 @@ interface ClickerInstance {
 
 interface LectureRoomProps {
   room: Room; 
-  userName: string;
   onLeaveRoom: () => void;
 }
 
-const LectureRoom = ({ room, userName, onLeaveRoom }: LectureRoomProps) => {
+const LectureRoom = ({ room, onLeaveRoom }: LectureRoomProps) => {
     const [clickers, setClickers] = useState<ClickerInstance[]>([]);
     const [newClickerName, setNewClickerName] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
