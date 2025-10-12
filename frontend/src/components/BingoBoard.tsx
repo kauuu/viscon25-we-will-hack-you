@@ -50,7 +50,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
       selected: phrase.selected,
       code: phrase.code
     }));
-    newCells.splice(12, 0, { text: "FREE", selected: true });
+    newCells.splice(12, 0, { text: "FREE", selected: true, code: "FREE" });
     setCells(newCells);
     setIsBingo(false);
     setIsBingoClaimed(false);
