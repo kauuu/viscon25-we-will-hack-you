@@ -74,7 +74,7 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     const intervalId = setInterval(updateBoard, 100)
 
     return () => clearInterval(intervalId)
-  }
+  })
 
   useEffect(() => {
     const loadPhrases = async () => {
