@@ -17,12 +17,12 @@ body {
   font-family: var(--font-main);
   background-color: var(--bg-dark); /* Apply the global background color */
   color: #e0e0e0; /* Default text color for the app */
-  overflow: hidden; /* Prevent body scrollbars if content is managed by child components */
+  overflow: auto; /* Allow scrolling when content exceeds viewport */
 }
 
 /* Styles for the main application container */
 .app-container {
-  height: 100vh; /* Make the app container take the full viewport height */
+  min-height: 100vh; /* Allow container to grow beyond viewport height */
   width: 100vw; /* Make the app container take the full viewport width */
   display: flex;
   align-items: center;

@@ -23,7 +23,6 @@
   transform: translateY(-2px);
 }
 
-
 /* --- BINGO specific styles --- */
 .bingo-container {
   display: flex;
@@ -46,6 +45,8 @@
   border-radius: 16px;
   border: 2px solid var(--border-color);
   backdrop-filter: blur(5px);
+  overflow: hidden;
+  min-width: 0;
 }
 
 .bingo-cell {
@@ -61,7 +62,12 @@
   transition: all 0.3s ease;
   text-align: center;
   border: 1px solid transparent;
-  box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  word-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.2;
+  min-height: 0;
 }
 
 .bingo-cell:hover:not(.selected) {
@@ -87,7 +93,20 @@
   font-size: clamp(0.9rem, 2.5vw, 1.2rem);
 }
 
-.bingo-cell span { user-select: none; }
+.bingo-cell span {
+  user-select: none;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.2;
+  max-height: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
 
 .bingo-overlay {
   position: absolute;
@@ -127,7 +146,8 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color);
+  box-shadow: 0 0 10px var(--btn-glow-color),
+    inset 0 0 10px var(--btn-glow-color);
   text-shadow: 0 0 8px var(--btn-glow-color);
   animation: pulse 1.5s infinite;
 }
@@ -146,18 +166,88 @@
   font-weight: 700;
   color: #fff;
   animation: flicker 1.5s infinite alternate;
-  text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success), 0 0 40px var(--glow-success);
+  text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success),
+    0 0 40px var(--glow-success);
 }
 
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 @keyframes flicker {
-  0%, 18%, 22%, 25%, 53%, 57%, 100% { text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success), 0 0 40px var(--glow-success); }
-  20%, 24%, 55% { text-shadow: none; }
+  0%,
+  18%,
+  22%,
+  25%,
+  53%,
+  57%,
+  100% {
+    text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success),
+      0 0 40px var(--glow-success);
+  }
+  20%,
+  24%,
+  55% {
+    text-shadow: none;
+  }
 }
 
 @keyframes pulse {
-  0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color); }
-  70% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 30px var(--btn-glow-color), inset 0 0 15px var(--btn-glow-color); }
-  100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--btn-glow-color), inset 0 0 10px var(--btn-glow-color); }
+  0% {
+    transform: translate(-50%, -50%) scale(0.95);
+    box-shadow: 0 0 10px var(--btn-glow-color),
+      inset 0 0 10px var(--btn-glow-color);
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 0 30px var(--btn-glow-color),
+      inset 0 0 15px var(--btn-glow-color);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.95);
+    box-shadow: 0 0 10px var(--btn-glow-color),
+      inset 0 0 10px var(--btn-glow-color);
+  }
+}
+
+/* Responsive styles for bingo board */
+@media (max-width: 768px) {
+  .bingo-board {
+    max-width: 90vw;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .bingo-cell {
+    font-size: clamp(0.5rem, 3vw, 0.8rem);
+    padding: 3px;
+    line-height: 1.1;
+  }
+
+  .bingo-cell.free-space {
+    font-size: clamp(0.7rem, 3.5vw, 1rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .bingo-board {
+    max-width: 95vw;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .bingo-cell {
+    font-size: clamp(0.4rem, 4vw, 0.7rem);
+    padding: 2px;
+    line-height: 1;
+  }
+
+  .bingo-cell.free-space {
+    font-size: clamp(0.6rem, 4.5vw, 0.9rem);
+  }
 }
