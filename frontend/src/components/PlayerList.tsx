@@ -61,7 +61,7 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
         fetchPlayers(); // Fetch immediately on mount
 
         // Set up an interval to poll for new players every 5 seconds
-        const intervalId = setInterval(fetchPlayers, 5000);
+        const intervalId = setInterval(fetchPlayers, 1000);
 
         // Cleanup function to clear the interval when the component unmounts
         return () => clearInterval(intervalId);

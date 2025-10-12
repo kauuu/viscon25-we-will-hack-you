@@ -32,6 +32,10 @@ class BoardDB(Base):
     code = Column(String, primary_key=True, index=True)
     size = Column(Integer)
     room_id = Column(String)
+    winner_id = Column(String, default=None)
+    winner_name = Column(String, default=None)
+    is_active = Column(Boolean, default=True)
+
 
 class CardDB(Base):
     __tablename__ = "cards"

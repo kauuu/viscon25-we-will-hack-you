@@ -59,12 +59,19 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        var scrollyDiv = document.getElementById("chat-container")
+        if (scrollyDiv !== null) {
+          scrollyDiv.scrollTop = scrollyDiv?.scrollHeight
+        }
     };
+
 
     useEffect(() => {
         const newCommentsList = async () => {
-          setComments(await fetchMessages(roomId))
+          var newComments: Comment[] = await fetchMessages(roomId)
+          if (comments !== newComments) {
+            setComments(newComments)
+          }
         }
 
         const intervalId = setInterval(newCommentsList, 250)
@@ -74,7 +81,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
     useEffect(() => {
         scrollToBottom();
-    }, [comments]);
+    }, [setComments]);
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -88,7 +95,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
 
     return (
         <div className="comments-container">
-            <div className="messages-list">
+            <div id="chat-container" className="messages-list">
                 {comments.map(comment => (
                     <div key={comment.id} className="message-item">
                         <span className="message-author">{comment.userName}:</span>
