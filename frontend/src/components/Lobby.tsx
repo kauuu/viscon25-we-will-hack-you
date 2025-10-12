@@ -227,9 +227,10 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         method: "POST",
       });
       if (!response.ok) throw new Error("Failed to join room.");
+      onJoinRoom(room, finalUserName);
     } catch (err: any) {
+      setError(err.message);
     }
-    onJoinRoom(room, finalUserName);
   };
 
   const handleCreateRoom = async (data: NewRoomData) => {
