@@ -242,9 +242,30 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
       return;
     }
 
+    let themeCards =
+      bingoCardThemes[data.bingoTheme] || bingoCardThemes["Funny"];
+
     try {
-      const themeCards =
-        bingoCardThemes[data.bingoTheme] || bingoCardThemes["Funny"];
+      const fileData = new FormData();
+      if (data.lectureFile && data.bingoTheme == "AI") {
+        fileData.append("file", data.lectureFile);
+        // Wait for card generation API
+        const response = await fetch("/api/generate-cards-directly-from-pdf", {
+          method: "POST",
+          body: fileData,
+        });
+        if (!response.ok)
+          throw new Error("Failed to extract keywords from the PDF file.");
+
+        const extractedWords = await response.json();
+        console.log("API Response:", extractedWords);
+
+        // Shuffle the array of strings and pick 24 random items
+        themeCards = extractedWords
+          .sort(() => Math.random() - 0.5) // Shuffle the array
+          .slice(0, 24); // Take the first 24 items
+      }
+
       const createResponse = await fetch("/api/rooms/open", {
         method: "POST",
         headers: {
@@ -266,21 +287,6 @@ const Lobby = ({ onJoinRoom }: LobbyProps) => {
         name: responseData.room.title,
         owner: finalUserName,
       };
-
-      const fileData = new FormData();
-      if (data.lectureFile) {
-        fileData.append("file", data.lectureFile);
-        // Wait for card generation API
-        const response = await fetch("/api/generate-cards-directly-from-pdf", {
-          method: "POST",
-          body: fileData,
-        });
-        if (!response.ok)
-          throw new Error("Failed to extract keywords from the PDF file.");
-
-        const responseJson = await response.json();
-        console.log("API Response:", responseJson);
-      }
 
       onJoinRoom(newRoom, finalUserName);
       setCreateModalOpen(false);
