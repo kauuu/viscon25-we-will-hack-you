@@ -503,7 +503,7 @@ def reset_cards(room_id: str, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Only the room owner can start a new game")
     
     # Find the board using the provided room code
-    board = db.query(models.BoardDB).filter(models.BoardDB.code == room_id).first()
+    board = db.query(models.BoardDB).filter(models.BoardDB.room_id == room_id).first()
     if not board:
         raise HTTPException(status_code=404, detail=f"Board with code '{room_id}' not found")
 
