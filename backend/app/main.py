@@ -372,7 +372,7 @@ async def generate_keywords(room_code: str, db: Session = Depends(get_db)):
     return keywords
 
 @app.post("/api/generate-cards-directly-from-pdf")
-async def generate_cards_from_pdf(room_code: str, file: UploadFile = File(...),  db: Session = Depends(get_db)):
+async def generate_cards_from_pdf(file: UploadFile = File(...),  db: Session = Depends(get_db)):
      # Ensure the uploaded file is a PDF
     if file.content_type != "application/pdf":
         raise HTTPException(status_code=400, detail="Only PDF files are allowed")
