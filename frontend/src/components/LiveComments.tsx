@@ -1,17 +1,58 @@
 import { useState, useEffect, useRef } from 'react';
 import './LiveComments.css';
 
+const fetchMessages = async (roomId: string): Promise<Comment[]> => {
+  const response = await fetch("/api/messages/get?room_code=" + roomId);
+  if (!response.ok) {
+    throw new Error(`Response status: ${response.status}`);
+  }
+  const data = await response.json();
+  return data.messages.map( (message: any) => ({
+    id: message.id,
+    userName: message.player_nick,
+    message: message.message,
+    time_stamp: message.time_stamp
+  })).sort((a: Comment, b: Comment) => {
+    if (a.time_stamp < b.time_stamp) {return -1;}
+    if (a.time_stamp > b.time_stamp) {return 1;}
+  })
+}
+
+
+const postMessage = async (roomId: string, message: Comment): Promise<Comment> => {
+  const response = await fetch("/api/post-message?room_code=" + roomId, {
+    method: "POST",
+    body: JSON.stringify({message: message})
+  });
+  if (!response.ok) {
+    throw new Error(`Response status: ${response.status}`);
+  }
+  const data = await response.json()
+  return data.messages.map( (message: any) => ({
+    id: message.id,
+    userName: message.player_nick,
+    message: message.message,
+    time_stamp: message.time_stamp
+  }))
+}
+
+
+
+
+
 interface Comment {
-    id: number;
+    id: string;
     userName: string;
     message: string;
+    time_stamp: Date;
 }
 
 interface LiveCommentsProps {
     userName: string;
+    roomId: string;
 }
 
-const LiveComments = ({ userName }: LiveCommentsProps) => {
+const LiveComments = ({ userName, roomId }: LiveCommentsProps) => {
     const [comments, setComments] = useState<Comment[]>([]);
     const [currentMessage, setCurrentMessage] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -21,18 +62,24 @@ const LiveComments = ({ userName }: LiveCommentsProps) => {
     };
 
     useEffect(() => {
+        const newCommentsList = async () => {
+          setComments(await fetchMessages(roomId))
+        }
+
+        const intervalId = setInterval(newCommentsList, 250)
+
+        return () => clearInterval(intervalId)
+    })
+
+    useEffect(() => {
         scrollToBottom();
     }, [comments]);
 
-    const handleSendMessage = (e: React.FormEvent) => {
+    const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!currentMessage.trim()) return;
 
-        const newComment: Comment = {
-            id: Date.now(),
-            userName: userName,
-            message: currentMessage.trim(),
-        };
+        const newComment: Comment = await postMessage(roomId, currentMessage.trim())
 
         setComments(prevComments => [...prevComments, newComment]);
         setCurrentMessage('');
