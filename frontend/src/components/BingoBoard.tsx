@@ -112,6 +112,12 @@ const BingoBoard = ({ roomId }: BingoBoardProps) => {
     const newCells = [...cells];
     newCells[index].selected = !newCells[index].selected;
     setCells(newCells);
+    fetch(`/api/cards/select/${newCells[index].id}`, {
+      method: "POST",
+    }).catch(err => {
+      console.error("Failed to update selection", err);
+      // Optionally revert UI state here
+    });
     // Optionally send selection update to backend here using newCells[index].id
   };
 
