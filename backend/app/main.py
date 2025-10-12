@@ -451,4 +451,4 @@ def retrieve_selected_cells(room_code: str, request: Request, db: Session = Depe
 
     # Format the response list as array of card codes
     card_codes = [card.code for card in selected_cards]
-    return {"selectedIndices": card_codes}
+    return {"selectedCardIds": card_codes}
