@@ -5,7 +5,7 @@ import "./BingoBoard.css";
 const fetchBingoPhrases = async (roomId: string): Promise<string[]> => {
   const response = await fetch(`/api/board/retrieve_cards/${roomId}`);
   const data = await response.json();
-  return data.phrases;
+  return data.phrases.map((card: any) => (card.text))
 };
 
 const winningCombinations = [

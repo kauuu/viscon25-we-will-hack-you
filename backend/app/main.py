@@ -273,12 +273,16 @@ def get_cards(db: Session = Depends(get_db)): # Removed unused 'request'
 
 @app.get("/api/board/retrieve_cards/{room_code}")
 def get_cards(room_code : str, db: Session = Depends(get_db)): # Removed unused 'request'    
-    card_texts = db.query(models.CardDB.text)\
+    cards = db.query(models.CardDB)\
         .join(models.BoardDB, models.BoardDB.code == models.CardDB.board_id)\
         .filter(models.BoardDB.room_id == room_code)\
         .all()
     return {
-        "phrases": [text[0] for text in card_texts]
+            "phrases": [{"text": card.text
+                         "is_selected": card.is_selected,
+                         "selected_by_you": True
+                         } \
+                        for card in card_texts]
     }
 
 @app.get("/api/board/retrieve_all_cards")
