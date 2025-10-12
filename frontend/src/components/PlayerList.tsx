@@ -14,14 +14,28 @@ const getStableEmoji = (name: string) => {
 };
 
 
-async function getPlayersInRoom(roomCode: string): Promise<string[]> {
+async function getPlayersInRoom(roomCode: string): Promise<{nick: string, score: number, place: number}[]> {
     try {
+        let playerList: {nick: string, score: number, place: number}[] = []
         const response = await fetch(`/api/rooms/getPlayers?room_code=${roomCode}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
-        return data.player_list || [];
+        playerList = data.player_list.map((player: any) => ({
+          nick: player.player_name,
+          score: player.player_score
+        }));
+        playerList.sort(function(a, b) {
+          // Compare the 2 dates
+          if (a.score > b.score) return -1;
+          if (a.score < b.score) return 1;
+          return 0;
+        });
+        for (let i = 0; i < playerList.length; i++) {
+          playerList[i].place = i + 1
+        }
+        return playerList || [];
     } catch (error) {
         console.error("Could not fetch players:", error);
         return [];
@@ -34,7 +48,7 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ roomCode }: PlayerListProps) => {
-    const [players, setPlayers] = useState<string[]>([]);
+    const [players, setPlayers] = useState<{nick: string, score: number, place: number}[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -61,9 +75,12 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
         <div className="player-list-container">
             {players.length > 0 ? (
                 players.map(player => (
-                    <div key={player} className="player-item">
-                        <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player)}</span>
-                        <span className="player-name">{player}</span>
+                    <div key={player.nick} className="player-item">
+                        <span className="player-place">{player.place}.</span>
+                        <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
+                        <span className="player-name">{player.nick}</span>
+                        <span className="gap"></span>
+                        <span className="player-score">{player.score}</span>
                     </div>
                 ))
             ) : (
