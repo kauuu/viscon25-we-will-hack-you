@@ -76,7 +76,7 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
             {players.length > 0 ? (
                 players.map(player => (
                     <div key={player.nick} className="player-item">
-                        <span className="player-place">{player.place}</span>
+                        <span className="player-place">{player.place}.</span>
                         <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
                         <span className="player-name">{player.nick}</span>
                     </div>
