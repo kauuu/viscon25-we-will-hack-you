@@ -149,6 +149,15 @@
   text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success), 0 0 40px var(--glow-success);
 }
 
+.winner-text {
+  font-size: clamp(2rem, 10vw, 6rem);
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  animation: flicker 1.5s infinite alternate;
+  text-shadow: 0 0 10px var(--glow-success), 0 0 20px var(--glow-success), 0 0 40px var(--glow-success);
+}
+
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 @keyframes flicker {
