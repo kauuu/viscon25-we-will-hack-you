@@ -59,7 +59,7 @@ const LiveComments = ({ roomId }: LiveCommentsProps) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: 'center', inline: 'center'  });
+        messagesEndRef.current?.scrollTop(messagesEndRef.scrollHeight)
     };
 
 
