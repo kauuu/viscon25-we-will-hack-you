@@ -79,6 +79,8 @@ const PlayerList = ({ roomCode }: PlayerListProps) => {
                         <span className="player-place">{player.place}.</span>
                         <span className="player-avatar" role="img" aria-label="avatar">{getStableEmoji(player.nick)}</span>
                         <span className="player-name">{player.nick}</span>
+                        <span className="gap"></span>
+                        <span className="player-score">{player.score)</span>
                     </div>
                 ))
             ) : (
